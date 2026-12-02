@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 by the numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, direct. IDEA: a scoreboard that counts up the year.
+   PICTURE: one giant number, the rest in a gold-ruled grid. COLOUR/TYPE: navy + gold, DM Serif + Inter.
+   LAYOUT: headline + giant stat on top, six-cell grid below, replay link. */
+:root{--navy:#0A1628;--line:#24364F;--gold:#F2A93B;--soft:#C9D4E3;--mute:#8FA3BD}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:36px max(4vw,16px) 28px}
+.eye{margin:0 0 10px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:3px}
+h1{margin:0;font:400 clamp(34px,4.6vw,56px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
+h1 em{color:var(--gold)}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 32px;margin:24px 0 28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.big{font:400 clamp(80px,13vw,176px)/.85 'DM Serif Display',Georgia,serif;color:var(--gold)}
+.hero p{margin:0 0 10px;font-size:clamp(18px,2vw,24px);max-width:320px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.cell{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
+.cell:not(:nth-child(3n+1)){padding-left:24px;border-left:1px solid var(--line)}
+.n{font:400 clamp(38px,4.4vw,56px)/1 'DM Serif Display',Georgia,serif}
+.l{margin-top:8px;color:var(--soft);font-size:15px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:18px;font-size:13px;color:var(--mute)}
+.replay{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
+.replay:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{padding-left:0!important;border-left:0!important;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eye">NEVADA'S 4TH DISTRICT · 2026</p>
+  <h1>Every number has <em>a name.</em></h1>
+  <div class="hero"><div class="big" data-n="96002">0</div><p>phone calls answered for Nevadans this year</p></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot"><span>Figures shown are 2025 placeholders. Update with 2026 totals.</span><button class="replay" id="replay" type="button">Replay the count</button></div>
+</div>
+<script>
+/* ============ EDIT YOUR NUMBERS HERE ============ */
+var BIG = 96002;
+var STATS = [
+  { n: 76859818, prefix: "$", label: "in federal grants secured" },
+  { n: 660, label: "cases opened with federal agencies" },
+  { n: 164, label: "events across the district" },
+  { n: 27, label: "bills introduced" },
+  { n: 256, label: "bills co-sponsored" },
+  { n: 2368, label: "congressional certificates awarded" }
+];
+/* ================================================ */
+</script>
+<script>
+{
+  var grid = document.getElementById('grid'), nodes = [];
+  document.querySelector('.big').dataset.n = BIG;
+  nodes.push({ el: document.querySelector('.big'), end: BIG, pre: '' });
+  STATS.forEach(function (s) {
+    var c = document.createElement('div'); c.className = 'cell';
+    var n = document.createElement('div'); n.className = 'n'; n.textContent = '0';
+    var l = document.createElement('div'); l.className = 'l'; l.textContent = s.label;
+    c.appendChild(n); c.appendChild(l); grid.appendChild(c);
+    nodes.push({ el: n, end: s.n, pre: s.prefix || '' });
+  });
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, started = false;
+  function run() {
+    var t0 = null;
+    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 2200, 1), e = 1 - Math.pow(1 - k, 3);
+      nodes.forEach(function (x) { x.el.textContent = x.pre + Math.round(x.end * e).toLocaleString(); }); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !started) { started = true; run(); } }); }, { threshold: .25 });
+    io.observe(document.body);
+  } else run();
+  document.getElementById('replay').addEventListener('click', run);
+}
+</script>
+</body>
+</html>

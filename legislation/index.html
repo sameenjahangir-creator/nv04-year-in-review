@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your problem, our bill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain-spoken, warm, civic. IDEA: a deck of cards; a Nevadan's problem on the front, the fix on the back.
+   PICTURE: the card row itself. COLOUR/TYPE: cream ground, navy backs, gold for law; DM Serif + Inter.
+   LAYOUT: header, filter chips, one sideways-scrolling row of cards so the embed height never changes. */
+:root{--cream:#F7F1E6;--paper:#FFFDF8;--navy:#0A1628;--navy2:#13263F;--gold:#F2A93B;--ink:#0A1628;--soft:#3B4A5E;--mute:#5B6B80;--line:#E2DACB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:36px max(4vw,16px) 28px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:18px}
+h1{margin:0;font:400 clamp(32px,4.4vw,48px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
+h1 em{color:#B5761A}
+.sub{margin:8px 0 0;color:var(--soft);font-size:16px;max-width:560px}
+.nav{display:flex;gap:8px}
+.btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font-size:18px;cursor:pointer}
+.btn:hover{background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid #D8CFBE;background:#fff;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;scrollbar-width:thin}
+.card{flex:0 0 300px;height:400px;scroll-snap-align:start;perspective:1200px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.card[aria-pressed=true] .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:24px;display:flex;flex-direction:column}
+.front{background:var(--paper);border:1px solid var(--line)}
+.back{background:var(--navy);color:#fff;transform:rotateY(180deg)}
+.back.law{background:var(--gold);color:var(--navy)}
+.lab{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--mute)}
+.back .lab{color:var(--gold)}.back.law .lab{color:var(--navy)}
+.q{font:400 60px/0.6 'DM Serif Display',Georgia,serif;color:var(--gold);margin:22px 0 6px}
+.prob{font:400 25px/1.25 'DM Serif Display',Georgia,serif;margin:0}
+.who{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.hint{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--navy)}
+.bill{font:400 28px/1.15 'DM Serif Display',Georgia,serif;margin:14px 0 12px}
+.what{margin:0;font-size:16px;line-height:1.55;color:#C9D4E3}
+.back.law .what{color:var(--navy)}
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.status{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--navy2);color:#fff;border:1px solid #3A4F6E}
+.back.law .status{background:var(--navy);border-color:var(--navy)}
+.more{font-size:14px;font-weight:600;color:var(--gold);text-decoration:none}
+.back.law .more{color:var(--navy)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:14px}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{margin:4px 0 0;font-size:13px;color:var(--mute)}
+@media (max-width:600px){.card{flex-basis:82%}.nav{display:none}}
+@media (prefers-reduced-motion:reduce){.in{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Your problem. <em>Our bill.</em></h1>
+      <p class="sub">Every bill started with something we heard from Nevadans. Tap a card to see how we answered.</p>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prev" type="button" aria-label="Scroll back">←</button>
+      <button class="btn" id="next" type="button" aria-label="Scroll forward">→</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by issue"></div>
+  <div class="row" id="row" aria-label="Bill cards"></div>
+  <p class="note" id="note">Sample content: bills from 2025 and draft "what we heard" lines. Replace with 2026 bills and real constituent words before launch.</p>
+</div>
+
+<script>
+/* ===================== EDIT YOUR CARDS HERE =====================
+   problem: the front of the card, in plain words.
+   who: optional, e.g. "Maria, a server in Las Vegas" (only with permission).
+   status: Introduced / Passed the House / Passed the Senate / Signed into law
+   link: optional press release URL.
+================================================================== */
+var CARDS = [
+  { issue: "Jobs & economy", problem: "North Las Vegas had to wait on Washington to build the roads, water and power that new jobs need.",
+    who: "", bill: "Apex Area Technical Corrections Act", what: "Gives North Las Vegas local control to build out the Apex Industrial Site, no federal sign-off required.",
+    status: "Signed into law", link: "" },
+  { issue: "Workers", problem: "I pay federal taxes on my tips, and my employer can still pay me a subminimum wage.",
+    who: "", bill: "TIPS Act", what: "Ends the federal tax on tips and the subminimum wage for tipped workers, with safeguards against abuse.",
+    status: "Introduced", link: "" },
+  { issue: "Housing", problem: "We're surrounded by federal land, but there's nowhere affordable for my family to live.",
+    who: "", bill: "UNLOCK Housing Act", what: "Fast-tracks the use of federal land in Nevada for affordable housing.",
+    status: "Introduced", link: "" },
+  { issue: "Housing", problem: "Big investors keep buying up homes in my neighborhood and prices keep climbing.",
+    who: "", bill: "HOME Act", what: "Creates strong oversight so institutional investors can't manipulate the housing market.",
+    status: "Introduced", link: "" },
+  { issue: "Seniors", problem: "My Social Security check doesn't stretch as far as it used to.",
+    who: "", bill: "Social Security Emergency Inflation Relief Act", what: "Adds $200 a month for seniors and veterans on fixed incomes to help cover food, medicine and basics.",
+    status: "Introduced", link: "" },
+  { issue: "Veterans", problem: "I served after 9/11, and my GI Bill benefits ran out before I could finish school.",
+    who: "", bill: "VET Extension Act", what: "Gives post-9/11 veterans more time to use their GI Bill when remedial coursework stands in the way.",
+    status: "Introduced", link: "" },
+  { issue: "Veterans", problem: "My grandfather served his country but was never recognized because he was barred from formal service.",
+    who: "", bill: "Headstones for Honor Act", what: "Delivers long-overdue recognition for people who performed military duties but were barred from formal service.",
+    status: "Introduced", link: "" },
+  { issue: "Health care", problem: "My family spends too much at the pharmacy counter every month.",
+    who: "", bill: "Lower Drug Costs for Families Act", what: "Brings down out-of-pocket costs for prescription drugs.",
+    status: "Introduced", link: "" },
+  { issue: "Workers", problem: "During the shutdown I missed paychecks and got hit with late fees I couldn't avoid.",
+    who: "", bill: "Pay Workers What They've Earned Act", what: "Reimburses federal workers and contractors for the real costs of a shutdown, from missed paychecks to late fees.",
+    status: "Introduced", link: "" }
+];
+/* =================== END OF EDITABLE SECTION =================== */
+</script>
+<script>
+{
+  var row = document.getElementById('row'), chips = document.getElementById('chips'), filter = 'All';
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function cardFor(c) {
+    var law = c.status === 'Signed into law';
+    var b = el('button', 'card'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'The problem: ' + c.problem + ' Tap to see the bill.');
+    var inn = el('div', 'in');
+    var f = el('div', 'face front');
+    f.appendChild(el('div', 'lab', 'WHAT WE HEARD · ' + c.issue.toUpperCase()));
+    f.appendChild(el('div', 'q', '“'));
+    f.appendChild(el('p', 'prob', c.problem));
+    var who = el('div', 'who'); who.appendChild(el('span', '', c.who || ''));
+    who.appendChild(el('span', 'hint', 'See the fix ↻')); f.appendChild(who);
+    var k = el('div', 'face back' + (law ? ' law' : ''));
+    k.appendChild(el('div', 'lab', law ? '★ NOW LAW' : 'OUR BILL'));
+    k.appendChild(el('div', 'bill', c.bill));
+    k.appendChild(el('p', 'what', c.what));
+    var ft = el('div', 'foot'); ft.appendChild(el('span', 'status', c.status));
+    if (c.link) { var a = el('a', 'more', 'Read more →'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function (e) { e.stopPropagation(); }); ft.appendChild(a); }
+    k.appendChild(ft);
+    inn.appendChild(f); inn.appendChild(k); b.appendChild(inn);
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? c.bill + ': ' + c.what + ' Status: ' + c.status + '. Tap to flip back.' : 'The problem: ' + c.problem + ' Tap to see the bill.');
+    });
+    return b;
+  }
+
+  function render() {
+    row.innerHTML = '';
+    CARDS.forEach(function (c) { if (filter === 'All' || c.issue === filter) row.appendChild(cardFor(c)); });
+    row.scrollLeft = 0;
+  }
+
+  var issues = ['All'];
+  CARDS.forEach(function (c) { if (issues.indexOf(c.issue) < 0) issues.push(c.issue); });
+  issues.forEach(function (name) {
+    var ch = el('button', 'chip', name); ch.type = 'button'; ch.setAttribute('aria-pressed', String(name === 'All'));
+    ch.addEventListener('click', function () {
+      filter = name;
+      chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === ch)); });
+      render();
+    });
+    chips.appendChild(ch);
+  });
+
+  function by(dir) { var c = row.querySelector('.card'); var w = c ? c.getBoundingClientRect().width + 18 : 318; row.scrollBy({ left: dir * w, behavior: 'smooth' }); }
+  document.getElementById('prev').addEventListener('click', function () { by(-1); });
+  document.getElementById('next').addEventListener('click', function () { by(1); });
+  row.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); by(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); by(-1); } });
+
+  render();
+}
+</script>
+</body>
+</html>
