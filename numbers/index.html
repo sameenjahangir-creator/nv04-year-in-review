@@ -33,8 +33,8 @@ h1 em{color:var(--gold)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--mute)}
 .replay{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
 .replay:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.rv{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
-.rv.in{opacity:1;transform:none}
+.rv{opacity:0;transition:opacity .7s ease}
+.rv.in{opacity:1}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{padding:14px 10px 14px 0!important;border-left:0!important}.cell:nth-child(2n){padding-left:14px!important;border-left:1px solid var(--line)!important}}
 </style>
@@ -87,8 +87,14 @@ var AS_OF = "As of December 2026";
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, started = false, raf = null;
   nodes.forEach(function (x) { x.fin = x.pre + x.end.toLocaleString(); x.el.style.display = 'inline-block'; });
   function lockWidths() {
-    nodes.forEach(function (x) { x.el.style.minWidth = ''; var keep = x.el.textContent; x.el.textContent = x.fin;
-      x.el.style.minWidth = Math.ceil(x.el.getBoundingClientRect().width) + 'px'; x.el.textContent = keep; });
+    nodes.forEach(function (x) {
+      var keep = x.el.textContent; x.el.style.width = ''; x.el.style.minWidth = '';
+      var widest = '0', best = 0;
+      for (var d = 0; d <= 9; d++) { x.el.textContent = String(d).repeat(6); var wd = x.el.getBoundingClientRect().width; if (wd > best) { best = wd; widest = String(d); } }
+      x.el.textContent = x.fin.replace(/[0-9]/g, widest);
+      x.el.style.width = Math.ceil(x.el.getBoundingClientRect().width) + 2 + 'px';
+      x.el.textContent = keep;
+    });
   }
   function run() {
     if (raf) cancelAnimationFrame(raf);
