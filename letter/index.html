@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A letter from Congressman Horsford</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+/* VOICE: personal, warm, direct. IDEA: a signed letter on good paper, with his photo beside it.
+   PICTURE: the portrait, full height. COLOUR/TYPE: cream paper, navy ink, gold accents; DM Serif + Inter + a signature script.
+   LAYOUT: photo left, letter right; on phones a small photo beside his name and the letter below. */
+:root{--cream:#F7F1E6;--paper:#FFFDF8;--navy:#0A1628;--gold:#F2A93B;--goldt:#9A5B0B;--body:#3B4A5E;--mute:#5B6B80;--line:#E2DACB}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--cream);color:var(--navy);font:17px/1.7 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:40px max(4vw,16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+.photo{position:relative}
+.photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 20%;border-radius:6px}
+.photo .vid{position:absolute;inset:0;border:0;width:100%;height:100%;border-radius:6px;background:#000}
+.watch{margin-top:14px;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font:600 15px Inter,sans-serif;cursor:pointer}
+.watch:hover{background:var(--navy);color:#fff}
+.watch:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.eye{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--goldt)}
+.who{display:none}
+h1{margin:0 0 22px;font:400 clamp(34px,4.2vw,52px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
+h1 em{color:var(--goldt)}
+.letter p{margin:0 0 16px;color:var(--body);max-width:62ch}
+.letter p.open{font:400 22px/1.4 'DM Serif Display',Georgia,serif;color:var(--navy)}
+.sig{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.sig .script{font:400 54px/1 'Mrs Saint Delafield',cursive;color:var(--navy);margin:0}
+.sig .name{margin:8px 0 0;font-weight:700}
+.sig .title{margin:0;color:var(--mute);font-size:15px}
+.draft{margin-top:14px;font-size:13px;color:#A3361E;font-weight:600}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:18px;padding-top:24px}
+  .photo{display:none}
+  .who{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .who img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 15%}
+  .who b{display:block;font-size:16px}.who span{font-size:14px;color:var(--mute)}
+  .letter p.open{font-size:19px}
+  html,body{font-size:15.5px;line-height:1.55}
+  .letter p{margin-bottom:12px}
+  h1{font-size:30px;margin-bottom:14px}
+  .sig{margin-top:14px;padding-top:12px}
+  .sig .script{font-size:44px}
+  .eye{margin-bottom:10px}
+}
+
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body>.wrap{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="photo" id="photo">
+    <img id="portrait" src="images/portrait.jpg" alt="Congressman Steven Horsford">
+  </div>
+  <div class="letter">
+    <p class="eye">A LETTER FROM YOUR CONGRESSMAN</p>
+    <div class="who"><img src="images/portrait.jpg" alt=""><div><b>Congressman Steven Horsford</b><span>Nevada’s 4th District</span></div></div>
+    <h1>Every number has <em>a name.</em></h1>
+    <div id="text"></div>
+    <div class="sig">
+      <p class="script" aria-hidden="true">Steven Horsford</p>
+      <p class="name">Steven Horsford</p>
+      <p class="title">Member of Congress, Nevada’s 4th District</p>
+    </div>
+    <div id="watchwrap"></div>
+    <p class="draft" id="draft">Draft letter: needs approval before launch.</p>
+  </div>
+</div>
+
+<script>
+/* ===================== EDIT THE LETTER HERE =====================
+   Each line in PARAGRAPHS is one paragraph. The first one is shown larger.
+   VIDEO: optional. Put the YouTube code (the part after "v=") to show a
+   "Watch the video message" button. Leave "" to hide it.
+   DRAFT: set to false once the letter is approved (hides the red note).
+================================================================== */
+var PARAGRAPHS = [
+  "Dear neighbors,",
+  "When I took the oath to represent Nevada’s 4th District, I made a promise: to show up for you, in our communities, on the phone and on the House floor.",
+  "This year, that promise looked like 96,002 phone calls answered by my team, [X] cases resolved with federal agencies and $[X] in federal funding brought home to our communities. It looked like town halls and mobile office hours from North Las Vegas to Caliente, and legislation written from the conversations I had with you.",
+  "Behind every one of those numbers is a name: [a veteran who finally received his benefits], [a family who kept their home], [a small business that kept its doors open]. This page tells their stories.",
+  "I’m proud of what we accomplished together in 2026, and there is more work ahead. If you ever need help with a federal agency, my office is here for you.",
+  "Thank you for the honor of serving you."
+];
+var VIDEO = "";
+var DRAFT = true;
+/* =================== END OF EDITABLE SECTION =================== */
+</script>
+<script>
+{
+  var text = document.getElementById('text');
+  PARAGRAPHS.forEach(function (t, i) { var p = document.createElement('p'); if (i === 0) p.className = 'open'; p.textContent = t; text.appendChild(p); });
+  if (!DRAFT) document.getElementById('draft').remove();
+  if (VIDEO) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'watch'; b.textContent = '▶  Watch the video message';
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe'); f.className = 'vid'; f.title = 'Video message from Congressman Horsford';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO) + '?autoplay=1&rel=0';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      var ph = document.getElementById('photo');
+      if (getComputedStyle(ph).display === 'none') { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(VIDEO), '_blank'); return; }
+      ph.appendChild(f); b.remove();
+    });
+    document.getElementById('watchwrap').appendChild(b);
+  }
+}
+</script>
+</body>
+</html>
