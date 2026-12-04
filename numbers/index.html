@@ -8,69 +8,83 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: proud, direct. IDEA: a scoreboard that counts up the year.
-   PICTURE: one giant number, the rest in a gold-ruled grid. COLOUR/TYPE: navy + gold, DM Serif + Inter.
-   LAYOUT: headline + giant stat on top, six-cell grid below, replay link. */
+   PICTURE: one giant number, a second feature number, then a gold-ruled grid. COLOUR/TYPE: navy + gold, DM Serif + Inter.
+   LAYOUT: headline, giant stat, communications stat, ten-cell grid (two columns on phones), replay link. */
 :root{--navy:#0A1628;--line:#24364F;--gold:#F2A93B;--soft:#C9D4E3;--mute:#8FA3BD}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding:36px max(4vw,16px) 28px}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 24px}
 .eye{margin:0 0 10px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:3px}
-h1{margin:0;font:400 clamp(34px,4.6vw,56px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
+h1{margin:0;font:400 clamp(32px,4.4vw,52px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
 h1 em{color:var(--gold)}
-.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 32px;margin:24px 0 28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
-.big{font:400 clamp(80px,13vw,176px)/.85 'DM Serif Display',Georgia,serif;color:var(--gold)}
-.hero p{margin:0 0 10px;font-size:clamp(18px,2vw,24px);max-width:320px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-.cell{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
-.cell:not(:nth-child(3n+1)){padding-left:24px;border-left:1px solid var(--line)}
-.n{font:400 clamp(38px,4.4vw,56px)/1 'DM Serif Display',Georgia,serif}
-.l{margin-top:8px;color:var(--soft);font-size:15px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:18px;font-size:13px;color:var(--mute)}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin:22px 0 0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.big{font:400 clamp(44px,10vw,132px)/.9 'DM Serif Display',Georgia,serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero p{margin:0 0 8px;font-size:clamp(17px,1.8vw,22px);max-width:300px}
+.feat{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.feat .n{font:400 clamp(40px,5vw,64px)/1 'DM Serif Display',Georgia,serif;font-variant-numeric:tabular-nums}
+.feat .l{font-size:18px}
+.feat .s{width:100%;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.cell{padding:18px 16px 18px 0;border-bottom:1px solid var(--line)}
+.cell:not(:nth-child(5n+1)){padding-left:16px;border-left:1px solid var(--line)}
+.n{font:400 clamp(30px,3.4vw,44px)/1 'DM Serif Display',Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.l{margin-top:6px;color:var(--soft);font-size:14px;line-height:1.4}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--mute)}
 .replay{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
 .replay:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{padding-left:0!important;border-left:0!important;padding-right:12px}}
-
-body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-body>.wrap{width:100%}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{padding:14px 10px 14px 0!important;border-left:0!important}.cell:nth-child(2n){padding-left:14px!important;border-left:1px solid var(--line)!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="eye">NEVADA'S 4TH DISTRICT · 2026</p>
+  <p class="eye">NEVADA’S 4TH DISTRICT · 2026</p>
   <h1>Every number has <em>a name.</em></h1>
-  <div class="hero"><div class="big" data-n="96002">0</div><p>phone calls answered for Nevadans this year</p></div>
+  <div class="hero"><div class="big" id="big">$0</div><p id="bigl"></p></div>
+  <div class="feat"><span class="n" id="feat">0</span><span class="l" id="featl"></span><span class="s" id="feats"></span></div>
   <div class="grid" id="grid"></div>
-  <div class="foot"><span>Figures shown are 2025 placeholders. Update with 2026 totals.</span><button class="replay" id="replay" type="button">Replay the count</button></div>
+  <div class="foot"><span id="asof"></span><button class="replay" id="replay" type="button">Replay the count</button></div>
 </div>
 <script>
 /* ============ EDIT YOUR NUMBERS HERE ============ */
-var BIG = 96002;
+var BIG = { n: 487518276, prefix: "$", label: "in federal grants secured for Nevada" };
+var FEATURE = { calls: 2461, emails: 88251, label: "constituent calls and emails answered" };
 var STATS = [
-  { n: 9819668, prefix: "$", label: "in community project funding for 17 local projects" },
-  { n: 660, label: "cases opened with federal agencies" },
-  { n: 164, label: "events across the district" },
-  { n: 27, label: "bills introduced" },
-  { n: 256, label: "bills co-sponsored" },
-  { n: 2368, label: "congressional certificates awarded" }
+  { n: 1391, label: "cases opened with federal agencies" },
+  { n: 1138, label: "cases closed" },
+  { n: 566,  label: "cases closed in the constituent’s favor" },
+  { n: 2635, label: "casework contacts with constituents" },
+  { n: 9819668, prefix: "$", label: "in community project funding" },
+  { n: 105,  label: "events hosted" },
+  { n: 624,  label: "events attended" },
+  { n: 2697, label: "congressional certificates awarded" },
+  { n: 8,    label: "bills sponsored" },
+  { n: 56,   label: "bills co-sponsored" }
 ];
+var AS_OF = "As of December 2026";
 /* ================================================ */
 </script>
 <script>
 {
-  var grid = document.getElementById('grid'), nodes = [];
-  document.querySelector('.big').dataset.n = BIG;
-  nodes.push({ el: document.querySelector('.big'), end: BIG, pre: '' });
+  var nodes = [];
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  document.getElementById('bigl').textContent = BIG.label;
+  nodes.push({ el: document.getElementById('big'), end: BIG.n, pre: BIG.prefix || '' });
+  var total = FEATURE.calls + FEATURE.emails;
+  document.getElementById('featl').textContent = FEATURE.label;
+  document.getElementById('feats').textContent = FEATURE.calls.toLocaleString() + ' phone calls · ' + FEATURE.emails.toLocaleString() + ' emails';
+  nodes.push({ el: document.getElementById('feat'), end: total, pre: '' });
+  var grid = document.getElementById('grid');
   STATS.forEach(function (s) {
-    var c = document.createElement('div'); c.className = 'cell';
-    var n = document.createElement('div'); n.className = 'n'; n.textContent = '0';
-    var l = document.createElement('div'); l.className = 'l'; l.textContent = s.label;
-    c.appendChild(n); c.appendChild(l); grid.appendChild(c);
+    var c = el('div', 'cell'), n = el('div', 'n', (s.prefix || '') + '0');
+    c.appendChild(n); c.appendChild(el('div', 'l', s.label)); grid.appendChild(c);
     nodes.push({ el: n, end: s.n, pre: s.prefix || '' });
   });
+  document.getElementById('asof').textContent = AS_OF;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, started = false;
   function run() {
     var t0 = null;
-    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 2200, 1), e = 1 - Math.pow(1 - k, 3);
+    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 2400, 1), e = 1 - Math.pow(1 - k, 3);
       nodes.forEach(function (x) { x.el.textContent = x.pre + Math.round(x.end * e).toLocaleString(); }); if (k < 1) requestAnimationFrame(step); }
     requestAnimationFrame(step);
   }
