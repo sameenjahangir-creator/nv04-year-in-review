@@ -33,6 +33,9 @@ h1 em{color:var(--gold)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--mute)}
 .replay{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
 .replay:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rv{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{padding:14px 10px 14px 0!important;border-left:0!important}.cell:nth-child(2n){padding-left:14px!important;border-left:1px solid var(--line)!important}}
 </style>
 </head>
@@ -73,12 +76,12 @@ var AS_OF = "As of December 2026";
   var total = FEATURE.calls + FEATURE.emails;
   document.getElementById('featl').textContent = FEATURE.label;
   document.getElementById('feats').textContent = FEATURE.calls.toLocaleString() + ' phone calls · ' + FEATURE.emails.toLocaleString() + ' emails';
-  nodes.push({ el: document.getElementById('feat'), end: total, pre: '' });
+  document.getElementById('feat').textContent = total.toLocaleString();
+  document.querySelector('.feat').classList.add('rv');
   var grid = document.getElementById('grid');
   STATS.forEach(function (s) {
-    var c = el('div', 'cell'), n = el('div', 'n', (s.prefix || '') + '0');
+    var c = el('div', 'cell rv'), n = el('div', 'n', (s.prefix || '') + s.n.toLocaleString());
     c.appendChild(n); c.appendChild(el('div', 'l', s.label)); grid.appendChild(c);
-    nodes.push({ el: n, end: s.n, pre: s.prefix || '' });
   });
   document.getElementById('asof').textContent = AS_OF;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, started = false, raf = null;
@@ -97,6 +100,10 @@ var AS_OF = "As of December 2026";
       raf = k < 1 ? requestAnimationFrame(step) : null;
     }
     raf = requestAnimationFrame(step);
+    var rv = [].slice.call(document.querySelectorAll('.rv'));
+    rv.forEach(function (r) { r.classList.remove('in'); });
+    void document.body.offsetWidth;
+    rv.forEach(function (r, i) { setTimeout(function () { r.classList.add('in'); }, reduce ? 0 : 500 + i * 110); });
   }
   var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
   var fontsDone = false;
