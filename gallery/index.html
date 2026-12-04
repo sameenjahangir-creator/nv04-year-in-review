@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 in pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, editorial. IDEA: a magazine photo spread.
+   PICTURE: the mosaic itself, best photo largest. COLOUR/TYPE: navy ground, gold accents; DM Serif + Inter.
+   LAYOUT: title row, a 6-column puzzle grid (2 columns on phones), one big-photo viewer. Fixed height for the embed. */
+:root{--navy:#0A1628;--navy2:#13263F;--line:#24364F;--gold:#F2A93B;--soft:#C9D4E3;--mute:#8FA3BD}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:28px max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 20px;margin-bottom:16px}
+.eye{margin:0 0 6px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:3px}
+h1{margin:0;font:400 clamp(30px,4.2vw,46px)/1.05 'DM Serif Display',Georgia,serif}
+h1 em{color:var(--gold)}
+.meta{color:var(--mute);font-size:14px}
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:110px;gap:10px;grid-auto-flow:dense}
+.tile{position:relative;border:0;padding:0;overflow:hidden;border-radius:10px;cursor:pointer;background:var(--navy2);font:inherit;color:#fff}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.06)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cap{position:absolute;inset:auto 0 0 0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(6,14,26,.92));text-align:left;opacity:0;transition:opacity .25s}
+.tile:hover .cap,.tile:focus-visible .cap{opacity:1}
+.cap b{display:block;font:400 18px/1.15 'DM Serif Display',Georgia,serif}
+.cap span{font-size:12px;color:var(--soft)}
+.s-hero .cap b{font-size:26px}
+.more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,22,40,.72);font:400 26px 'DM Serif Display',Georgia,serif}
+.s-hero{grid-column:span 3;grid-row:span 3}.s-tall{grid-row:span 2}.s-wide{grid-column:span 2;grid-row:span 2}.s-mid{grid-column:span 2}
+.credit{margin:12px 0 0;font-size:12px;color:var(--mute)}
+/* viewer */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(6,14,26,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px 64px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border-radius:6px}
+.lb .c{margin-top:12px;text-align:center}.lb .c b{font:400 24px/1.2 'DM Serif Display',Georgia,serif;display:block}.lb .c span{color:var(--mute);font-size:14px}
+.ctl{position:absolute;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:rgba(10,22,40,.8);color:#fff;font-size:18px;cursor:pointer}
+.ctl:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.ctl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.x{top:14px;right:14px}.pv{left:10px;top:50%;transform:translateY(-50%)}.nx{right:10px;top:50%;transform:translateY(-50%)}
+.n{position:absolute;top:24px;left:20px;color:var(--mute);font-size:13px}
+@media (max-width:700px){
+  .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:108px;gap:8px}
+  .s-hero{grid-column:span 2;grid-row:span 2}.s-tall,.s-wide,.s-mid{grid-column:span 1;grid-row:span 1}
+  .tile.m-mid{grid-column:span 2}
+  .tile.m-hide{display:none}
+  .cap{opacity:1;padding:22px 8px 6px}.cap b{font-size:14px}.cap span{display:none}.s-hero .cap b{font-size:19px}
+  .lb{padding:16px 8px}.pv,.nx{top:auto;bottom:14px;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.tile img,.cap{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><p class="eye">THE YEAR IN PHOTOS</p><h1>2026 in <em>pictures</em></h1></div>
+    <span class="meta" id="meta"></span>
+  </div>
+  <div class="mosaic" id="mosaic"></div>
+  <p class="credit" id="credit"></p>
+</div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <span class="n" id="n"></span>
+  <button class="ctl x" id="lx" type="button" aria-label="Close">✕</button>
+  <button class="ctl pv" id="lp" type="button" aria-label="Previous photo">←</button>
+  <img id="li" alt="">
+  <div class="c"><b id="lc"></b><span id="lw"></span></div>
+  <button class="ctl nx" id="ln" type="button" aria-label="Next photo">→</button>
+</div>
+
+<script>
+/* ===================== EDIT YOUR PHOTOS HERE =====================
+   Put photo files in the "images" folder, then list them below.
+   The FIRST photo becomes the big one, so put your best shot first.
+   The wall shows 12 photos (8 on phones); any extra are still in the
+   big-photo viewer, reached from a "+ more" tile.
+   caption: what's happening.  where: place and month.
+   alt: one sentence describing the photo for screen readers.
+================================================================== */
+var CREDIT = "Photos by Sameen Jahangir";
+var PHOTOS = [
+  { file: "images/site.jpg",        caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford at a construction site" },
+  { file: "images/selfie.jpg",      caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford taking a photo with a constituent" },
+  { file: "images/food.jpg",        caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford helping at a food distribution" },
+  { file: "images/roundtable.jpg",  caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford at a community roundtable" },
+  { file: "images/apex.jpg",        caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford with North Las Vegas leaders" },
+  { file: "images/veterans.jpg",    caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford meeting service members" },
+  { file: "images/interview.jpg",   caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford during an interview" },
+  { file: "images/class.jpg",       caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford visiting a classroom" },
+  { file: "images/diner.jpg",       caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford talking with constituents at a diner" },
+  { file: "images/groundbreak.jpg", caption: "[Caption]", where: "[Place · Month]", alt: "Groundbreaking ceremony" },
+  { file: "images/elder.jpg",       caption: "[Caption]", where: "[Place · Month]", alt: "Congressman Horsford with a senior constituent" },
+  { file: "images/tips.jpg",        caption: "[Caption]", where: "[Place · Month]", alt: "Rally with tipped workers" }
+];
+/* =================== END OF EDITABLE SECTION =================== */
+</script>
+<script>
+{
+  var SIZES = ['s-hero','s-tall','','','s-wide','s-mid','s-tall','','s-wide','','s-mid',''];
+  var DESK = 12, PHONE = 8, mo = document.getElementById('mosaic'), N = PHOTOS.length;
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  PHOTOS.slice(0, DESK).forEach(function (p, i) {
+    var b = el('button', 'tile ' + (SIZES[i] || '')); b.type = 'button';
+    if (i >= PHONE) b.classList.add('m-hide');
+    var isMoreD = i === DESK - 1 && N > DESK, isMoreP = i === PHONE - 1 && N > PHONE;
+    if (i === PHONE - 1 && N > PHONE) b.classList.add('m-mid');
+    var im = el('img'); im.src = p.file; im.alt = ''; im.loading = i < 4 ? 'eager' : 'lazy'; b.appendChild(im);
+    var c = el('div', 'cap'); c.appendChild(el('b', '', p.caption)); c.appendChild(el('span', '', p.where)); b.appendChild(c);
+    if (isMoreD || isMoreP) {
+      var m = el('div', 'more'); b.appendChild(m);
+      var setMore = function () { var phone = matchMedia('(max-width:700px)').matches;
+        var show = phone ? isMoreP : isMoreD; m.style.display = show ? 'flex' : 'none';
+        m.textContent = '+' + (N - (phone ? PHONE : DESK) + 1) + ' more';
+        b.setAttribute('aria-label', show ? 'See all ' + N + ' photos' : 'Open photo ' + (i + 1) + ': ' + (p.alt || p.caption)); };
+      setMore(); matchMedia('(max-width:700px)').addEventListener('change', setMore);
+    } else b.setAttribute('aria-label', 'Open photo ' + (i + 1) + ': ' + (p.alt || p.caption));
+    b.addEventListener('click', function () { open(i); });
+    mo.appendChild(b);
+  });
+  document.getElementById('meta').textContent = N + ' photos';
+  var cr = document.getElementById('credit'); if (CREDIT) cr.textContent = CREDIT; else cr.remove();
+
+  var lb = document.getElementById('lb'), cur = 0, back = null;
+  function open(i) {
+    cur = (i + N) % N; var p = PHOTOS[cur];
+    document.getElementById('li').src = p.file; document.getElementById('li').alt = p.alt || p.caption;
+    document.getElementById('lc').textContent = p.caption; document.getElementById('lw').textContent = p.where;
+    document.getElementById('n').textContent = (cur + 1) + ' of ' + N;
+    if (!lb.classList.contains('on')) { back = document.activeElement; lb.classList.add('on'); document.getElementById('lx').focus(); }
+  }
+  function close() { lb.classList.remove('on'); if (back) back.focus(); }
+  document.getElementById('lx').addEventListener('click', close);
+  document.getElementById('lp').addEventListener('click', function () { open(cur - 1); });
+  document.getElementById('ln').addEventListener('click', function () { open(cur + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+  document.addEventListener('keydown', function (e) { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') open(cur + 1); if (e.key === 'ArrowLeft') open(cur - 1); });
+  var x0 = null;
+  lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) open(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+}
+</script>
+</body>
+</html>
