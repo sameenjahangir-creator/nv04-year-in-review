@@ -718,9 +718,12 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
 .item span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 #map{flex:1;height:100vh;background:#0E1D33}
 .dark-tiles{filter:invert(1) hue-rotate(185deg) brightness(.8) contrast(.9) saturate(.55)}
-.pin{width:32px;height:42px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));transform-origin:50% 100%;transition:transform .15s}
+.pin{--dx:0px;--dy:0px;--s:1;width:32px;height:42px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));transform-origin:50% 100%;transform:translate(var(--dx),var(--dy)) scale(var(--s));transition:transform .35s ease}
 .pin svg{display:block}
-.pin:hover,.pin.on{transform:scale(1.25)}
+.pin.drop{animation:pindrop .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pindrop{from{opacity:0;transform:translate(var(--dx),calc(var(--dy) - 26px))}to{opacity:1;transform:translate(var(--dx),var(--dy))}}
+@media (prefers-reduced-motion:reduce){.pin.drop{animation:none}}
+.pin:hover,.pin.on{--s:1.25}
 .leaflet-popup-content-wrapper{border-radius:10px;padding:0;overflow:hidden}
 .leaflet-popup-content{margin:0;width:300px!important;font-family:Inter,sans-serif;color:var(--navy)}
 .pop img{display:block;width:100%;height:170px;object-fit:cover}
@@ -750,7 +753,7 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
   <aside class="panel" aria-label="Map stops">
     <div class="head">
       <h1>2026 across <em>NV-04</em></h1>
-      <p>Tap a pin, or a gold group to zoom in. The gold line is Nevada’s 4th District.</p>
+      <p>Every pin is a stop from 2026. Tap one, or take the tour. The gold line is Nevada’s 4th District.</p>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
     <div class="tour">
@@ -1086,9 +1089,7 @@ var STOPS = [
 
   var active = Object.keys(TYPES).reduce(function (o, k) { o[k] = true; return o; }, {});
   var current = -1, markers = [];
-  var cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 120, spiderfyOnMaxZoom: true,
-    iconCreateFunction: function (c) { return L.divIcon({ className: '', html: '<div class="mc"><svg width="30" height="20" viewBox="0 0 60 42" aria-hidden="true"><path d="M14 38C14 38 4 26 4 18a10 10 0 0 1 20 0C24 26 14 38 14 38z" fill="#0A1628" opacity=".55"/><path d="M46 38C46 38 36 26 36 18a10 10 0 0 1 20 0C56 26 46 38 46 38z" fill="#0A1628" opacity=".55"/><path d="M30 41C30 41 17 27 17 17a13 13 0 0 1 26 0C43 27 30 41 30 41z" fill="#0A1628"/><circle cx="30" cy="17" r="5.5" fill="#F2A93B"/></svg>View stops</div>', iconSize: [118, 34], iconAnchor: [59, 17] }); } });
-  map.addLayer(cluster);
+  var dropped = false;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -1135,9 +1136,12 @@ var STOPS = [
     document.querySelectorAll('.item').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
     var v = visible(), pos = v.indexOf(i);
     document.getElementById('count').textContent = pos >= 0 ? (pos + 1) + ' of ' + v.length : '';
+    markers.forEach(function (m, j) { m.setZIndexOffset(j === i ? 1000 : 0); });
     if (fly) {
-      var m = markers[i];
-      cluster.zoomToShowLayer(m, function () { m.openPopup(); });
+      var st = STOPS[i], m = markers[i];
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      map.flyTo([st.lat, st.lng], Math.max(map.getZoom(), 11), { duration: still ? 0 : 1.2 });
+      setTimeout(function () { m.openPopup(); }, still ? 50 : 1300);
     }
   }
 
@@ -1159,9 +1163,38 @@ var STOPS = [
       b.addEventListener('click', function () { setCurrent(i, true); });
       list.appendChild(b);
     });
-    cluster.clearLayers(); markers.forEach(function (m, i) { if (active[STOPS[i].type]) cluster.addLayer(m); });
+    markers.forEach(function (m, i) { if (active[STOPS[i].type]) { if (!map.hasLayer(m)) m.addTo(map); } else m.remove(); });
+    setTimeout(spread, 0);
+    if (!dropped) { dropped = true; markers.forEach(function (m, i) { var el = m.getElement(); if (el && el.firstChild) { el.firstChild.style.animationDelay = (i * 45) + 'ms'; el.firstChild.classList.add('drop'); } }); }
   }
 
+
+  /* fan out pins that sit on top of each other, so every stop stays visible */
+  function spread() {
+    var pts = [];
+    markers.forEach(function (m, i) {
+      if (!map.hasLayer(m)) return;
+      var el = m.getElement(); if (!el || !el.firstChild) return;
+      pts.push({ i: i, el: el.firstChild, p: map.latLngToContainerPoint(m.getLatLng()), g: -1 });
+    });
+    var groups = [], R = 26;
+    pts.forEach(function (a) {
+      if (a.g >= 0) return;
+      var g = [a]; a.g = groups.length;
+      for (var k = 0; k < g.length; k++) pts.forEach(function (b) { if (b.g < 0 && Math.abs(b.p.x - g[k].p.x) < R && Math.abs(b.p.y - g[k].p.y) < R) { b.g = a.g; g.push(b); } });
+      groups.push(g);
+    });
+    groups.forEach(function (g) {
+      if (g.length === 1) { g[0].el.style.setProperty('--dx', '0px'); g[0].el.style.setProperty('--dy', '0px'); return; }
+      var cx = 0, cy = 0; g.forEach(function (o) { cx += o.p.x; cy += o.p.y; }); cx /= g.length; cy /= g.length;
+      g.forEach(function (o, k) {
+        var a = k * 2.39996, r = 15 * Math.sqrt(k + 0.5);
+        o.el.style.setProperty('--dx', Math.round(cx + r * Math.cos(a) - o.p.x) + 'px');
+        o.el.style.setProperty('--dy', Math.round(cy + r * Math.sin(a) * 0.8 - o.p.y) + 'px');
+      });
+    });
+  }
+  map.on('zoomend', spread);
   var chips = document.getElementById('chips');
   Object.keys(TYPES).forEach(function (k) {
     var c = el('button', 'chip'); c.type = 'button'; c.setAttribute('aria-pressed', 'true');
@@ -1175,6 +1208,7 @@ var STOPS = [
   document.getElementById('prev').addEventListener('click', function () { step(-1); });
 
   renderList();
+  spread();
   window.addEventListener('resize', function () { map.invalidateSize(); });
 }
 </script>
