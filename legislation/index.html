@@ -25,7 +25,7 @@ h1 em{color:#B5761A}
 .chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid #D8CFBE;background:#fff;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;scrollbar-width:thin}
-.card{flex:0 0 300px;height:400px;scroll-snap-align:start;perspective:1200px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.card{flex:0 0 310px;height:480px;scroll-snap-align:start;perspective:1200px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
 .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
 .card[aria-pressed=true] .in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:24px;display:flex;flex-direction:column}
@@ -34,12 +34,13 @@ h1 em{color:#B5761A}
 .back.law{background:var(--gold);color:var(--navy)}
 .lab{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--mute)}
 .back .lab{color:var(--gold)}.back.law .lab{color:var(--navy)}
-.q{font:400 60px/0.6 'DM Serif Display',Georgia,serif;color:var(--gold);margin:22px 0 6px}
-.prob{font:400 25px/1.25 'DM Serif Display',Georgia,serif;margin:0}
+.q{font:400 60px/0.6 'DM Serif Display',Georgia,serif;color:var(--gold);margin:20px 0 4px}
+.prob{font:400 22px/1.3 'DM Serif Display',Georgia,serif;margin:0}
 .who{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
 .hint{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--navy)}
-.bill{font:400 28px/1.15 'DM Serif Display',Georgia,serif;margin:14px 0 12px}
-.what{margin:0;font-size:16px;line-height:1.55;color:#C9D4E3}
+.bill{font:400 24px/1.15 'DM Serif Display',Georgia,serif;margin:12px 0 6px}
+.role{font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px}.back.law .role{color:var(--navy)}
+.what{margin:0;font-size:14px;line-height:1.5;color:#C9D4E3}
 .back.law .what{color:var(--navy)}
 .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .status{font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--navy2);color:#fff;border:1px solid #3A4F6E}
@@ -49,7 +50,7 @@ h1 em{color:#B5761A}
 .card:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:14px}
 .chip:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .note{margin:4px 0 0;font-size:13px;color:var(--mute)}
-@media (max-width:600px){.card{flex-basis:82%}.nav{display:none}}
+@media (max-width:600px){.card{flex-basis:86%;height:540px}.nav{display:none}}
 @media (prefers-reduced-motion:reduce){.in{transition:none}}
 
 body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
@@ -70,43 +71,83 @@ body>.wrap{width:100%}
   </div>
   <div class="chips" id="chips" role="group" aria-label="Filter by issue"></div>
   <div class="row" id="row" aria-label="Bill cards"></div>
-  <p class="note" id="note">Sample content: bills from 2025 and draft "what we heard" lines. Replace with 2026 bills and real constituent words before launch.</p>
+  <p class="note" id="note">Tap any card to flip it.</p>
 </div>
 
 <script>
 /* ===================== EDIT YOUR CARDS HERE =====================
+   issue: the filter button the card sits under.
    problem: the front of the card, in plain words.
-   who: optional, e.g. "Maria, a server in Las Vegas" (only with permission).
-   status: Introduced / Passed the House / Passed the Senate / Signed into law
+   num: bill number. bill: short bill name.
+   role: Sponsored / Co-sponsored / or a short note.
+   status: Introduced / Passed committee / Passed the House / Passed the Senate / Signed into law
+     ("Signed into law" or "Became law" turns the card gold).
    link: optional press release URL.
 ================================================================== */
 var CARDS = [
-  { issue: "Jobs & economy", problem: "North Las Vegas had to wait on Washington to build the roads, water and power that new jobs need.",
-    who: "", bill: "Apex Area Technical Corrections Act", what: "Gives North Las Vegas local control to build out the Apex Industrial Site, no federal sign-off required.",
-    status: "Signed into law", link: "" },
-  { issue: "Workers", problem: "I pay federal taxes on my tips, and my employer can still pay me a subminimum wage.",
-    who: "", bill: "TIPS Act", what: "Ends the federal tax on tips and the subminimum wage for tipped workers, with safeguards against abuse.",
+  { issue: "Housing", num: "H.R. 6644", bill: "21st Century ROAD to Housing Act", role: "Includes our HOME Act",
+    problem: "Every time I find a house I can afford in North Las Vegas, an out-of-state investor swoops in with cash, and my family is stuck paying higher rent with no path to homeownership.",
+    what: "Now law, this bipartisan package includes key parts of the Congressman's HOME Act, which limits how many single-family homes the largest corporate investors can buy, so more homes go to Nevada families instead of Wall Street. It also cuts red tape to build more housing, expands options like manufactured homes, and strengthens programs that help families rent and buy homes they can afford.",
+    status: "Became law", link: "https://horsford.house.gov/media/press-releases/horsford-affordable-housing-is-coming-to-nevada-with-or-without-trump" },
+  { issue: "Economy and Jobs", num: "S. 2230", bill: "FULL HOUSE Act", role: "Sponsored",
+    problem: "I broke even at the casino this year, but because of the new tax law, I still owe taxes on money I never actually won.",
+    what: "The FULL HOUSE Act restores the full 100% gambling loss deduction, so people can once again subtract all of their losses from their winnings at tax time. It also ensures no one pays taxes on money they never actually made, protecting the visitors and workers who power Nevada's tourism economy.",
     status: "Introduced", link: "" },
-  { issue: "Housing", problem: "We're surrounded by federal land, but there's nowhere affordable for my family to live.",
-    who: "", bill: "UNLOCK Housing Act", what: "Fast-tracks the use of federal land in Nevada for affordable housing.",
+  { issue: "Economy and Jobs", num: "H.R. 9856", bill: "Prediction Markets Are Gambling Act", role: "Sponsored",
+    problem: "Apps like Kalshi are letting people bet on sports with no age checks or gaming license, while Nevada casinos follow strict rules and pay taxes that support our communities.",
+    what: "This bipartisan bill bans federally registered trading platforms from offering bets on sports and casino-style games as “event contracts.” It makes clear that states like Nevada keep the power to regulate gaming, so every sports bet follows the same consumer protection rules.",
     status: "Introduced", link: "" },
-  { issue: "Housing", problem: "Big investors keep buying up homes in my neighborhood and prices keep climbing.",
-    who: "", bill: "HOME Act", what: "Creates strong oversight so institutional investors can't manipulate the housing market.",
+  { issue: "Economy and Jobs", num: "H.R. 9352", bill: "AI-Related Job Impacts Act", role: "Sponsored",
+    problem: "Companies keep saying AI is changing jobs, but nobody can tell me if my job at the resort or the warehouse is next.",
+    what: "This bipartisan bill requires regular reports on how artificial intelligence is affecting American jobs and industries. That information gives workers, employers, and communities a clear picture of what's changing, so they can plan, train, and prepare.",
     status: "Introduced", link: "" },
-  { issue: "Seniors", problem: "My Social Security check doesn't stretch as far as it used to.",
-    who: "", bill: "Social Security Emergency Inflation Relief Act", what: "Adds $200 a month for seniors and veterans on fixed incomes to help cover food, medicine and basics.",
+  { issue: "Economy and Jobs", num: "H.R. 9060", bill: "Precious Metals Parity Act", role: "Sponsored",
+    problem: "I want my retirement savings to include gold and silver, like what's mined here in Nevada, but the tax code makes it hard for regular mutual funds to hold them.",
+    what: "This bipartisan bill allows mutual funds and similar investment companies to count income from gold and silver as qualifying income under the tax code. That gives everyday savers more ways to include precious metals in their retirement and investment accounts and supports an industry central to rural Nevada.",
     status: "Introduced", link: "" },
-  { issue: "Veterans", problem: "I served after 9/11, and my GI Bill benefits ran out before I could finish school.",
-    who: "", bill: "VET Extension Act", what: "Gives post-9/11 veterans more time to use their GI Bill when remedial coursework stands in the way.",
+  { issue: "Economy and Jobs", num: "H.R. 8899", bill: "Digital Asset PARITY Act", role: "Sponsored",
+    problem: "I use crypto and stablecoins, but the tax rules are so confusing that I don't know what I owe. Meanwhile, some big investors use loopholes and get to skirt the law.",
+    what: "This bipartisan bill applies the same wash-sale and anti-abuse rules used for stocks to cryptocurrency and other digital assets. It also sets clear tax rules for stablecoins, staking, and lending, so everyday users know exactly what they owe.",
     status: "Introduced", link: "" },
-  { issue: "Veterans", problem: "My grandfather served his country but was never recognized because he was barred from formal service.",
-    who: "", bill: "Headstones for Honor Act", what: "Delivers long-overdue recognition for people who performed military duties but were barred from formal service.",
+  { issue: "Health Care", num: "H.R. 7884", bill: "Healthcare is Human Act", role: "Sponsored",
+    problem: "We wait weeks to see a doctor because there aren't enough nurses and providers in our community.",
+    what: "This bipartisan bill creates a tax credit of up to $6,000 a year for doctors, nurses, and other licensed health care professionals who work in rural and underserved areas. The credit helps recruit and keep providers in the communities that need them most, so Nevada families can get care closer to home.",
     status: "Introduced", link: "" },
-  { issue: "Health care", problem: "My family spends too much at the pharmacy counter every month.",
-    who: "", bill: "Lower Drug Costs for Families Act", what: "Brings down out-of-pocket costs for prescription drugs.",
+  { issue: "Economy and Jobs", num: "H.R. 7615", bill: "RELIEF Act", role: "Sponsored",
+    problem: "My small business paid thousands of dollars in tariffs on the supplies we import, and we had to raise prices on our customers just to stay open.",
+    what: "The RELIEF Act requires U.S. Customs and Border Protection to refund tariffs collected under emergency economic powers to the businesses that paid them. That money goes back to Nevada's small and family businesses so they can reinvest in their workers and ease prices for customers.",
     status: "Introduced", link: "" },
-  { issue: "Workers", problem: "During the shutdown I missed paychecks and got hit with late fees I couldn't avoid.",
-    who: "", bill: "Pay Workers What They've Earned Act", what: "Reimburses federal workers and contractors for the real costs of a shutdown, from missed paychecks to late fees.",
+  { issue: "Economy and Jobs", num: "H.R. 7577", bill: "TIP Improvement Act", role: "Sponsored",
+    problem: "I work hard for my tips on the Strip, but my base pay is so low that a slow week means I can't cover rent, and the new ‘no tax on tips’ break has limits and an expiration date.",
+    what: "The TIP Improvement Act guarantees tipped workers the full federal minimum wage before tips and makes sure they keep 100% of the tips they earn. It also cracks down on wage theft and makes the tip tax deduction permanent and easier to claim.",
+    status: "Introduced", link: "" },
+  { issue: "Economy and Jobs", num: "H.R. 10357", bill: "Digital Asset Tax Certainty Act", role: "Co-sponsored",
+    problem: "I've bought and used crypto for years, and every tax season I'm stuck guessing how to report it because the rules weren't written for digital assets.",
+    what: "This bipartisan bill brings cryptocurrency and other digital assets under tax rules similar to those for stocks, with simpler reporting for small transactions and clearer rules for stablecoins. It also restores the full 100% gambling loss deduction, so Nevadans and visitors are only taxed on what they actually win.",
+    status: "Introduced", link: "" },
+  { issue: "Rural Communities and Public Lands", num: "H.R. 10143", bill: "Jobs, Not Waste Act", role: "Co-sponsored",
+    problem: "Washington keeps trying to make Yucca Mountain the nation's nuclear waste dump, even though Nevadans have said no for decades and it threatens our land, water, and economy.",
+    what: "This bill permanently ends the federal licensing process for Yucca Mountain, so the site can never be reconsidered as a nuclear waste repository. It also directs the White House Office of Management and Budget to study the site's economic potential, so the land can be put to work creating jobs for Nevadans instead.",
+    status: "Introduced", link: "" },
+  { issue: "Economy and Jobs", num: "H.R. 9216", bill: "Double the Wage for Overtime Act", role: "Co-sponsored",
+    problem: "I work overtime to keep up with the bills, but after a long week the extra pay barely makes a difference.",
+    what: "This bill raises the federal overtime rate from time-and-a-half to double time, so workers can earn twice their regular pay for every hour over 40 in a week. That puts more money in the pockets of Nevada workers who give up time with their families to work longer hours.",
+    status: "Introduced", link: "" },
+  { issue: "Economy and Jobs", num: "H.R. 7620", bill: "CHEERS Act", role: "Co-sponsored",
+    problem: "Running a bar or restaurant on thin margins makes it hard to afford upgrades to newer, more efficient draft systems that would cut our costs.",
+    what: "This bipartisan bill updates the tax code to treat energy-efficient draft beverage systems as 15-year property, giving bars, restaurants, and breweries a clear way to deduct the cost of upgrading. That helps Nevada's hospitality businesses cut energy costs and waste, so they can put more money back into their workers and customers.",
+    status: "Introduced", link: "" },
+  { issue: "Health Care", num: "H.R. 7227", bill: "Mental Health and MAMA Act", role: "Co-sponsored",
+    problem: "After my baby was born I was struggling with postpartum depression, but the copays for therapy were more than my family could afford.",
+    what: "This bill requires health insurance plans that cover mental health and substance use care to provide those services with no copays or other out-of-pocket costs, from the start of pregnancy through the baby's first year. That means new and expecting moms in Nevada can get the support they need without cost standing in the way.",
+    status: "Introduced", link: "" },
+  { issue: "Government Accountability", num: "H.R. 7004", bill: "Public Integrity in Financial Prediction Markets Act", role: "Co-sponsored",
+    problem: "It's not right that people in government could use inside information to bet on what the government is about to do and cash in while the rest of us play by the rules.",
+    what: "This bill bans members of Congress, congressional staff, political appointees, and other federal employees from buying or selling prediction market contracts tied to government actions and decisions. That keeps public officials from cashing in on inside information and helps make sure government works for the people, not for anyone's bets.",
+    status: "Introduced", link: "" },
+  { issue: "Rural Communities and Public Lands", num: "H.R. 1366", bill: "Mining Regulatory Clarity Act", role: "Co-sponsored",
+    problem: "Mining jobs keep my rural Nevada town going, but a court ruling has left projects stuck in red tape and our families worried about what comes next.",
+    what: "This bipartisan bill restores clear rules that let mining operations use nearby federal land for support activities like storing waste rock and running power lines, which gets stalled projects moving and creates good-paying jobs in rural Nevada. It also creates the Abandoned Hardrock Mine Fund to pay for cleaning up old, abandoned mines across the state.",
     status: "Introduced", link: "" }
 ];
 /* =================== END OF EDITABLE SECTION =================== */
@@ -117,7 +158,7 @@ var CARDS = [
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function cardFor(c) {
-    var law = c.status === 'Signed into law';
+    var law = /law/i.test(c.status);
     var b = el('button', 'card'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', 'The problem: ' + c.problem + ' Tap to see the bill.');
     var inn = el('div', 'in');
@@ -128,10 +169,11 @@ var CARDS = [
     var who = el('div', 'who'); who.appendChild(el('span', '', c.who || ''));
     who.appendChild(el('span', 'hint', 'See the fix ↻')); f.appendChild(who);
     var k = el('div', 'face back' + (law ? ' law' : ''));
-    k.appendChild(el('div', 'lab', law ? '★ NOW LAW' : 'OUR BILL'));
+    k.appendChild(el('div', 'lab', (law ? '★ NOW LAW' : 'THE BILL') + (c.num ? ' · ' + c.num : '')));
     k.appendChild(el('div', 'bill', c.bill));
+    if (c.role) k.appendChild(el('div', 'role', c.role));
     k.appendChild(el('p', 'what', c.what));
-    var ft = el('div', 'foot'); ft.appendChild(el('span', 'status', c.status));
+    var ft = el('div', 'foot'); ft.appendChild(el('span', 'status', law ? 'Law' : c.status));
     if (c.link) { var a = el('a', 'more', 'Read more →'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function (e) { e.stopPropagation(); }); ft.appendChild(a); }
     k.appendChild(ft);
     inn.appendChild(f); inn.appendChild(k); b.appendChild(inn);
