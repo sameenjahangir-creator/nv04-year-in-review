@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The year on screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively, proud, broadcast. IDEA: a TV you flip between three channels, with a news crawl.
+   PICTURE: the screen itself. COLOUR/TYPE: navy + gold brand, DM Serif + Inter.
+   LAYOUT: title row with channel buttons, one fixed-height screen, ticker along its bottom. */
+:root{--navy:#0A1628;--deep:#060E1A;--navy2:#13263F;--line:#24364F;--gold:#F2A93B;--soft:#C9D4E3;--mute:#8FA3BD}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 28px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 24px;margin-bottom:18px}
+h1{margin:0;font:400 clamp(32px,4.4vw,48px)/1.05 'DM Serif Display',Georgia,serif}
+h1 em{color:var(--gold)}
+.sub{margin:6px 0 0;color:var(--soft)}
+.chans{display:flex;gap:8px;flex-wrap:wrap}
+.ch{min-height:46px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--navy2);color:var(--soft);font:600 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.ch small{font-size:11px;letter-spacing:1.5px;color:var(--mute)}
+.ch[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.ch[aria-selected=true] small{color:var(--navy)}
+.ch:focus-visible,.ep:focus-visible,.play:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tv{background:var(--deep);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--mute)}
+.live{display:flex;align-items:center;gap:8px;color:#fff}
+.live i{width:9px;height:9px;border-radius:50%;background:#E5484D;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.screen{height:500px;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;padding:22px;overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .35s}
+.view.on{opacity:1;visibility:visible}
+.static{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 4px)}
+.static.flash{animation:flash .35s}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+/* channel 1 */
+.c1{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;height:100%}
+.player{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;align-self:start}
+.player img,.player iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:var(--gold);color:var(--navy);font-size:26px;cursor:pointer;padding-left:6px}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.cap b{display:block;font:400 24px/1.15 'DM Serif Display',Georgia,serif}
+.cap span{font-size:13px;color:var(--soft)}
+.eps{display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:100%}
+.ep{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;cursor:pointer;text-align:left;font:inherit}
+.ep:hover{background:var(--navy2)}
+.ep[aria-current=true]{border-color:var(--gold);background:var(--navy2)}
+.ep img{width:104px;height:60px;object-fit:cover;border-radius:6px;flex:none;background:var(--navy2)}
+.ep b{display:block;font-size:14px;line-height:1.3}
+.ep span{font-size:12px;color:var(--mute)}
+/* channel 2 */
+.c2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.clip{display:block;text-decoration:none;color:var(--navy);background:#FFFDF8;border-radius:10px;padding:16px 18px;border-top:5px solid var(--gold)}
+.clip .o{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#9A5B0B}
+.clip .h{font:400 20px/1.2 'DM Serif Display',Georgia,serif;margin:6px 0}
+.clip .d{font-size:12px;color:#5B6B80}
+.clip.big{grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;min-height:300px}
+.clip.big .h{font-size:34px}
+.small{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+/* channel 3 */
+.c3{display:flex;flex-direction:column;gap:14px;min-height:100%}
+.tot{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:flex-start}
+.tot>div{max-width:250px}
+.tot .n{font:400 clamp(40px,5vw,60px)/1 'DM Serif Display',Georgia,serif;color:var(--gold)}
+.tot .l{color:var(--soft);font-size:13px;line-height:1.35;margin-top:4px}
+.splat{display:inline-flex;align-items:center;gap:7px}
+.splat b{font-weight:700;color:var(--mute);font-size:12px}
+.splat[aria-pressed=true] b{color:var(--navy)}
+.splat:disabled{cursor:default;opacity:.7}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.ph{background:#000;border:2px solid #2A3B55;border-radius:20px;padding:9px;display:flex;flex-direction:column;gap:6px;color:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
+a.ph:hover{border-color:var(--gold);transform:translateY(-2px)}
+.shot{position:relative;height:110px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .gl{font:700 40px/1 Inter,sans-serif;color:#fff;opacity:.95}
+.shot .rk{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:999px}
+.shot.facebook{background:#1877F2}.shot.instagram{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}
+.shot.x{background:#14171A}.shot.youtube{background:#E62117}.shot.tiktok{background:linear-gradient(135deg,#25F4EE,#111 45%,#111 55%,#FE2C55)}
+.ph .t{font-size:13px;font-weight:600;line-height:1.3}
+.ph .t.todo{color:var(--mute);font-style:italic;font-weight:400}
+.ph .v{font:400 28px/1 'DM Serif Display',Georgia,serif;color:var(--gold);margin-top:auto}
+.ph .s{font-size:11.5px;color:var(--mute);line-height:1.35}
+.cfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto}
+.go{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--navy)}
+.go .gt{opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s}
+.go .ga{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;transition:transform .2s}
+a.clip{cursor:pointer;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+a.clip:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+a.clip:hover .go .gt,a.clip:focus-visible .go .gt{opacity:1;transform:none}
+a.clip:hover .go .ga{transform:rotate(45deg)}
+@media (hover:none){.go .gt{opacity:1;transform:none}}
+/* ticker */
+.tick{display:flex;align-items:center;border-top:1px solid var(--line);background:var(--gold);color:var(--navy);height:44px;overflow:hidden}
+.tick .lb{position:relative;z-index:2;flex:none;padding:0 14px;height:100%;display:flex;align-items:center;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px}
+.crawl{display:flex;flex:none;width:max-content;gap:48px;white-space:nowrap;animation:crawl 60s linear infinite;padding-left:24px;font-weight:600;font-size:14px}
+.crawl span,.crawl a{flex:none;color:inherit;text-decoration:none}.crawl a:hover{text-decoration:underline}
+.tick:hover .crawl{animation-play-state:paused}
+@keyframes crawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.note{margin:10px 0 0;font-size:13px;color:var(--mute)}
+@media (max-width:760px){
+  .c1,.c2{grid-template-columns:1fr}.eps{flex-direction:row;overflow-x:auto;max-height:none}.ep{flex:0 0 240px}
+  .small{grid-template-columns:1fr}.clip.big{min-height:200px}.clip.big .h{font-size:26px}
+  .phones{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{height:560px}
+}
+@media (prefers-reduced-motion:reduce){.crawl{animation:none}.live i{animation:none}.view{transition:none}.static.flash{animation:none}}
+
+#press{display:flex;flex-direction:column;gap:12px;height:100%}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.pstats{display:flex;gap:18px;color:var(--soft);font-size:14px}.pstats b{font:400 24px 'DM Serif Display',Georgia,serif;color:var(--gold)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{min-height:36px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font:600 13px Inter,sans-serif;cursor:pointer}
+.pchip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.pchip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pwall{flex:1;overflow-y:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding-right:4px;scrollbar-width:thin}
+.pwall .clip{border-top-width:4px}
+.pwall .clip.big{grid-column:span 3;grid-row:auto;min-height:0;padding:20px 22px}
+.pwall .clip.big .h{font-size:30px}
+.clip .o{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rch{font-size:11px;letter-spacing:.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEF1F5;color:#3B4A5E}
+.rch.national{background:#FFE7C2;color:#7A4A06}.rch.industry{background:#E3ECFA;color:#1F4E99}
+@media (max-width:900px){.pwall{grid-template-columns:repeat(2,minmax(0,1fr))}.pwall .clip.big{grid-column:span 2}}
+@media (max-width:560px){.pwall{grid-template-columns:1fr}.pwall .clip.big{grid-column:span 1}.pwall .clip.big .h{font-size:22px}}
+
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body>.wrap{width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>The year <em>on screen</em></h1>
+      <p class="sub">Change the channel.</p>
+    </div>
+    <div class="chans" role="tablist" aria-label="Channels" id="chans">
+      <button class="ch" role="tab" id="t1" aria-controls="v1" aria-selected="true" type="button"><small>CH 1</small>On the Job</button>
+      <button class="ch" role="tab" id="t2" aria-controls="v2" aria-selected="false" type="button"><small>CH 2</small>In the headlines</button>
+      <button class="ch" role="tab" id="t3" aria-controls="v3" aria-selected="false" type="button"><small>CH 3</small>Most viewed</button>
+    </div>
+  </div>
+
+  <div class="tv">
+    <div class="bar"><span class="live"><i></i>NV-04 · 2026</span><span id="chname">CH 1 · CONGRESSMAN ON THE JOB</span></div>
+    <div class="screen">
+      <section class="view on" id="v1" role="tabpanel" aria-labelledby="t1">
+        <div class="c1">
+          <div class="player" id="player"></div>
+          <div class="eps" id="eps"></div>
+        </div>
+      </section>
+      <section class="view" id="v2" role="tabpanel" aria-labelledby="t2" hidden>
+        <div class="c2" id="press"></div>
+      </section>
+      <section class="view" id="v3" role="tabpanel" aria-labelledby="t3" hidden>
+        <div class="c3">
+          <div class="tot" id="tot"></div>
+          <div class="pchips" id="plats" aria-label="Platforms"></div>
+          <div class="phones" id="phones"></div>
+        </div>
+      </section>
+      <div class="static" id="static"></div>
+    </div>
+    <div class="tick" aria-label="Headlines"><span class="lb">HEADLINES</span><div class="crawl" id="crawl"></div></div>
+  </div>
+  <p class="note">Draft: episode videos and post titles still to come.</p>
+</div>
+
+<script>
+/* ===================== EDIT YOUR CONTENT HERE =====================
+   EPISODES: youtube = the code after "v=" in a YouTube link
+     (youtube.com/watch?v=ABC123 -> "ABC123"). Leave "" to show the photo.
+   PRESS: reach is National, Nevada or Industry. feature: true makes it the big card.
+     show: false hides a story without deleting it. Add the article URL in link.
+   POSTS: views/shares as numbers; photo = screenshot or photo file.
+==================================================================== */
+var EPISODES = [
+  { title: "[Episode title]", where: "North Las Vegas · [Month]", youtube: "", photo: "images/site.jpg" },
+  { title: "[Episode title]", where: "Pahrump · [Month]", youtube: "", photo: "images/food.jpg" },
+  { title: "[Episode title]", where: "Creech AFB · [Month]", youtube: "", photo: "images/veterans.jpg" },
+  { title: "[Episode title]", where: "[Place] · [Month]", youtube: "", photo: "images/roundtable.jpg" },
+  { title: "[Episode title]", where: "[Place] · [Month]", youtube: "", photo: "images/selfie.jpg" }
+];
+var PRESS = [
+  { date: "Jan 7, 2026", outlet: "KLAS 8 News Now", reach: "Nevada", format: "TV / online",
+    headline: "Nevada congressman pushes HOME Act after Trump housing order",
+    topic: "Housing (HOME Act)", link:"https://www.8newsnow.com/news/local-news/nevada-congressman-pushes-home-act-after-trump-housing-order/", feature: false, show: true },
+  { date: "Jan 12, 2026", outlet: "KOLO-TV (Reno)", reach: "Nevada", format: "TV / online",
+    headline: "Horsford bill would restore rule allowing gamblers to deduct losses",
+    topic: "Gaming tax (FULL HOUSE Act)", link:"https://www.kolotv.com/2026/01/12/horsford-bill-would-restore-rule-allowing-gamblers-deduct-losses/", feature: false, show: true },
+  { date: "Jan 12, 2026", outlet: "KLAS 8 News Now", reach: "Nevada", format: "TV / online",
+    headline: "Horsford takes up tax fight for gamblers, introducing FULL HOUSE Act",
+    topic: "Gaming tax (FULL HOUSE Act)", link:"https://www.8newsnow.com/news/horsford-takes-up-tax-fight-for-gamblers-introducing-full-house-act/", feature: false, show: true },
+  { date: "Jan 15, 2026", outlet: "Nevada Current", reach: "Nevada", format: "Online",
+    headline: "After House progressives vow to oppose funding ICE, Cortez Masto, Rosen make moderate proposal",
+    topic: "Immigration / ICE funding", link:"https://nevadacurrent.com/2026/01/15/after-house-progressives-vow-to-oppose-funding-ice-cortez-masto-rosen-make-moderate-proposal/", feature: false, show: true },
+  { date: "Jan 16, 2026", outlet: "KTNV (13 Action News)", reach: "Nevada", format: "TV / online",
+    headline: "Las Vegas Aces join King Week STEM summit to empower local students",
+    topic: "Education / STEM / MLK Week", link:"https://www.ktnv.com/sports/las-vegas-aces/las-vegas-aces-join-king-week-stem-summit-to-empower-local-students", feature: false, show: true },
+  { date: "Jan 17, 2026", outlet: "News 3 (KSNV)", reach: "Nevada", format: "TV / online",
+    headline: "Congressman Horsford addresses Venezuelan community concerns in Las Vegas",
+    topic: "Immigration / TPS / community", link:"https://news3lv.com/news/local/congressman-horsford-addresses-venezuelan-community-concerns-in-las-vegas", feature: false, show: true },
+  { date: "Jan 21, 2026", outlet: "CDC Gaming (via Nevada Independent)", reach: "Industry", format: "Online",
+    headline: "‘Phantom income’ from new gaming tax tackled through bipartisan bill",
+    topic: "Gaming tax (FULL HOUSE Act)", link:"https://cdcgaming.com/brief/phantom-income-from-new-gaming-tax-tackled-through-bipartisan-bill/", feature: false, show: true },
+  { date: "Feb 18, 2026", outlet: "KLAS 8 News Now", reach: "Nevada", format: "TV / online",
+    headline: "Las Vegas Culinary Union pushes to make no taxes on tips permanent",
+    topic: "No tax on tips (TIP Improvement Act)", link:"https://www.8newsnow.com/news/local-news/las-vegas-culinary-union-pushes-to-make-no-taxes-on-tips-permanent/", feature: false, show: true },
+  { date: "Feb 23, 2026", outlet: "Punchbowl News", reach: "National", format: "Online / newsletter",
+    headline: "How SCOTUS’ tariff bombshell impacts the Hill",
+    topic: "Tariff refunds (RELIEF Act)", link:"https://punchbowl.news/article/foreign-policy/scotus-bombshell/", feature: false, show: true },
+  { date: "Feb 23, 2026", outlet: "CNBC", reach: "National", format: "Online",
+    headline: "Congress Democrats push on Trump tariffs (tariff refunds)",
+    topic: "Tariff refunds (RELIEF Act)", link:"https://www.cnbc.com/2026/02/23/congress-democrats-trump-tariffs.html", feature: false, show: true },
+  { date: "Feb 24, 2026", outlet: "Las Vegas Sun", reach: "Nevada", format: "Online",
+    headline: "Nevada Democrats push back on Trump’s positive economic outlook",
+    topic: "Economy / State of the Union", link:"https://lasvegassun.com/news/2026/feb/24/nevada-democrats-push-back-on-trumps-positive-econ/", feature: false, show: true },
+  { date: "Feb 25, 2026", outlet: "Forbes (ForbesBLK)", reach: "National", format: "Online / column",
+    headline: "Trump’s State of the Union and Black America’s Economic Reality",
+    topic: "Economy / 'work, wages, and wealth'", link:"https://www.forbes.com/sites/richardfowler/2026/02/25/trumps-state-of-the-union-and-black-americas-economic-reality/", feature: false, show: true },
+  { date: "Mar 9, 2026", outlet: "KLAS 8 News Now", reach: "Nevada", format: "TV / online",
+    headline: "Sen. Rosen blames ICE arrests for Las Vegas tourism slump",
+    topic: "Tourism / ICE", link:"https://www.8newsnow.com/news/local-news/sen-rosen-blames-ice-arrests-for-las-vegas-tourism-slump/", feature: false, show: true },
+  { date: "Mar 11, 2026", outlet: "KLAS 8 News Now", reach: "Nevada", format: "TV / online",
+    headline: "Nevada leader launches ’Congressman on the Job’ series to work alongside local employees",
+    topic: "Congressman on the Job / workers & costs", link:"https://www.8newsnow.com/news/local-news/nevada-leader-launches-congressman-on-the-job-series-to-work-alongside-local-employees/", feature: false, show: true },
+  { date: "Mar 25, 2026", outlet: "Las Vegas Review-Journal", reach: "Nevada", format: "Online",
+    headline: "Las Vegas NBA future weighs in the balance for Wednesday vote",
+    topic: "NBA expansion / Las Vegas", link:"https://www.reviewjournal.com/sports/basketball/las-vegas-nba-future-weighs-in-the-balance-for-wednesday-vote-3728981/", feature: false, show: true },
+  { date: "Mar 30, 2026", outlet: "Bloomberg Tax", reach: "Industry", format: "Online",
+    headline: "Bipartisan Tax Writers Float Draft Crypto Tax Legislation",
+    topic: "Crypto tax (with Rep. Max Miller)", link:"https://news.bloomberglaw.com/daily-tax-report/bipartisan-tax-writers-float-draft-crypto-tax-legislation", feature: false, show: true },
+  { date: "Mar 31, 2026", outlet: "FOX5 Las Vegas (KVVU)", reach: "Nevada", format: "TV / online",
+    headline: "Nevada lawmakers react as government shutdown continues to cause strain",
+    topic: "Government shutdown / TSA workers", link:"https://www.fox5vegas.com/2026/04/01/nevada-lawmakers-react-government-shutdown-continues-cause-strain/", feature: false, show: true },
+  { date: "Apr 2, 2026", outlet: "Bloomberg Government", reach: "Industry", format: "Online",
+    headline: "BGOV OnPoint: Crypto Tax Proposals Diverge on Scope of Overhauls",
+    topic: "Crypto tax", link:"https://news.bloomberglaw.com/crypto/bgov-onpoint-crypto-tax-proposals-diverge-on-scope-of-overhauls", feature: false, show: true },
+  { date: "Apr 14, 2026", outlet: "Live Bitcoin News", reach: "Industry", format: "Online",
+    headline: "New PARITY Act Could Make Stablecoin Payments Tax-Free",
+    topic: "Crypto tax (PARITY Act)", link:"https://www.livebitcoinnews.com/new-parity-act-could-make-stablecoin-payments-tax-free/", feature: false, show: true },
+  { date: "Apr 16, 2026", outlet: "New York Times (live updates)", reach: "National", format: "Online / live blog",
+    headline: "Trump news live updates – April 16, 2026",
+    topic: "Likely Trump's Las Vegas 'No Tax on Tips' visit", link:"https://www.nytimes.com/live/2026/04/16/us/trump-news#1e9807b6-0f83-5ca2-8e92-4bbc0bcc62e4", feature: false, show: false },
+  { date: "Apr 24, 2026", outlet: "Las Vegas Review-Journal", reach: "Nevada", format: "Online",
+    headline: "Nearly 1M Nevadans are regular users of ChatGPT, OpenAI executive says at CSN campus event",
+    topic: "AI / workforce training", link:"https://www.reviewjournal.com/news/politics-and-government/nearly-1m-nevadans-are-regular-users-chatgpt-openai-executive-says-at-csn-campus-event-3792320/", feature: false, show: true },
+  { date: "Apr 27, 2026", outlet: "Las Vegas Sun", reach: "Nevada", format: "Online",
+    headline: "Nevada mourns Ruby Duncan, a legendary advocate for poor families",
+    topic: "Community / tribute", link:"https://lasvegassun.com/news/2026/apr/27/nevada-mourns-ruby-duncana-legendary-advocate-for/", feature: false, show: true },
+  { date: "May 14, 2026", outlet: "Bloomberg Tax", reach: "Industry", format: "Online",
+    headline: "House Tax-Writers Huddle Over Crypto, Inching Toward a Bill",
+    topic: "Crypto tax", link:"https://news.bloomberglaw.com/daily-tax-report/house-tax-writers-huddle-over-crypto-inching-toward-a-bill", feature: false, show: true },
+  { date: "May 23, 2026", outlet: "Las Vegas Review-Journal", reach: "Nevada", format: "Online",
+    headline: "‘She changed Nevada’: Activist Ruby Duncan remembered in celebration of life",
+    topic: "Community / tribute", link:"https://www.reviewjournal.com/local/local-las-vegas/she-changed-nevada-activist-ruby-duncan-remembered-in-celebration-of-life-3828418/", feature: false, show: true },
+  { date: "May 25, 2026", outlet: "FOX5 Las Vegas (KVVU)", reach: "Nevada", format: "TV / online",
+    headline: "Horsford, Takano honor fallen service members in Nevada",
+    topic: "Veterans / Memorial Day", link:"https://www.fox5vegas.com/2026/05/25/horsford-takano-honor-fallen-service-members-nevada/", feature: false, show: true },
+  { date: "May 26, 2026", outlet: "Associated Press", reach: "National", format: "Wire (picked up nationally)",
+    headline: "Congressional Black Caucus presses companies in the US to oppose Republican redistricting push",
+    topic: "Voting rights / CBC", link:"https://apnews.com/article/redistricting-black-caucus-voting-rights-corporations-a8a89bcc64ba1b074289c1ee606485fc", feature: false, show: true },
+  { date: "May 28, 2026", outlet: "BlackPressUSA", reach: "National", format: "Video interview",
+    headline: "Leadership Matters: Policy & Economic Impact with Steven Horsford and Dr. Steven Johnson",
+    topic: "Economic justice / workforce", link:"https://blackpressusa.com/leadership-matters-policy-economic-impact-with-steven-horsford-and-dr-steven-johnson/", feature: false, show: true },
+  { date: "Jun 4, 2026", outlet: "IAM Union (goiam.org)", reach: "Industry", format: "Online / union news",
+    headline: "Apple Under Fire: Congressional Labor Caucus Calls for NLRB Investigation into Tech Giant’s Treatment of Unionized Towson Workers",
+    topic: "Labor / Labor Caucus", link:"https://www.goiam.org/news/apple-under-fire-congressional-labor-caucus-calls-for-nlrb-investigation-into-tech-giants-treatment-of-unionized-towson-workers/", feature: false, show: true },
+  { date: "Jun 10, 2026", outlet: "Las Vegas Sun", reach: "Nevada", format: "Online",
+    headline: "Nevada Democrat fights to protect interstate abortion travel with new federal legislation",
+    topic: "Reproductive rights", link:"https://lasvegassun.com/news/2026/jun/10/nevada-democrat-fights-to-protect-interstate-abort/", feature: false, show: true },
+  { date: "Jun 15, 2026", outlet: "FOX5 Las Vegas (KVVU)", reach: "Nevada", format: "TV / online",
+    headline: "Las Vegas leaders say DACA processing delays threaten Nevada’s workforce",
+    topic: "Immigration / DACA", link:"https://www.fox5vegas.com/2026/06/16/las-vegas-leaders-say-daca-processing-delays-threaten-nevadas-workforce/", feature: false, show: true },
+  { date: "Jun 22, 2026", outlet: "FOX5 Las Vegas (KVVU)", reach: "Nevada", format: "TV / online",
+    headline: "Nevada congressman proposes AI-related layoffs transparency law",
+    topic: "AI / workers (AI-Related Job Impacts Clarity Act)", link:"https://www.fox5vegas.com/2026/06/22/nevada-congressman-proposes-ai-related-layoffs-transparency-law/", feature: false, show: true },
+  { date: "Jun 23, 2026", outlet: "KTNV (13 Action News)", reach: "Nevada", format: "TV / online",
+    headline: "House passes bipartisan housing bill banning corporations from buying single-family homes",
+    topic: "Housing (ROAD to Housing Act / HOME Act)", link:"https://www.ktnv.com/news/house-passes-bipartisan-housing-bill-banning-corporations-from-buying-single-family-homes", feature: true, show: true },
+  { date: "Jun 30, 2026", outlet: "Las Vegas Review-Journal", reach: "Nevada", format: "Online",
+    headline: "‘Kids born in America are American’: Nevada officials react to birthright citizenship ruling",
+    topic: "Immigration / birthright citizenship", link:"https://www.reviewjournal.com/news/politics-and-government/nevada/kids-born-in-america-are-american-nevada-officials-react-to-birthright-citizenship-ruling-3844950/", feature: false, show: true },
+  { date: "Jul 17, 2026", outlet: "KTNV (13 Action News)", reach: "Nevada", format: "TV / online",
+    headline: "Immigration case matter of life and death, lawyer says",
+    topic: "Immigration / casework", link:"https://www.ktnv.com/news/immigration-case-matter-of-life-and-death-lawyer-says", feature: false, show: true },
+  { date: "Aug 5, 2026", outlet: "Pahrump Valley Times", reach: "Nevada", format: "Print / online (rural)",
+    headline: "Ford, Horsford and Cannizzaro visit Pahrump on ’Stuff Costs Too Much Tour’",
+    topic: "Cost of living", link:"https://pvtimes.com/news/ford-horsford-and-cannizzaro-visit-pahrump-on-stuff-costs-too-much-tour-189274/", feature: false, show: true },
+  { date: "Aug 31, 2026", outlet: "Nevada Current", reach: "Nevada", format: "Online",
+    headline: "US House Dems at Las Vegas shadow hearing link Trump ’corruption’ to affordability crisis",
+    topic: "Affordability / Oversight hearing", link:"https://nevadacurrent.com/2026/08/31/house-dems-oversight-hearing-in-las-vegas-ties-trump-corruption-to-affordability-crisis/", feature: false, show: true },
+  { date: "Sep 15, 2026", outlet: "Bloomberg Government", reach: "Industry", format: "Online",
+    headline: "House Panel to Weigh Restoring Full Gambling Loss Tax Break",
+    topic: "Gaming tax (FULL HOUSE Act)", link:"https://news.bgov.com/bloomberg-government-news/house-panel-to-weigh-restoring-full-gambling-loss-tax-break", feature: false, show: true },
+  { date: "Sep 16, 2026", outlet: "Politico (live updates)", reach: "National", format: "Online / live blog",
+    headline: "Ways and Means approves crypto tax bill",
+    topic: "Crypto tax + FULL HOUSE Act", link:"https://www.politico.com/live-updates/2026/09/16/congress/ways-and-means-approves-crypto-tax-bill-01080231", feature: false, show: true },
+  { date: "", outlet: "Las Vegas Review-Journal", reach: "Nevada", format: "Op-ed (by Horsford)",
+    headline: "Commentary: Reviving the American Dream — for everyone",
+    topic: "Cost of living / economic justice", link:"https://www.reviewjournal.com/opinion/commentary-reviving-the-american-dream-for-everyone-3609085/", feature: false, show: true },
+  { date: "Feb 2026", outlet: "MS NOW", reach: "National", format: "Online / TV",
+    headline: "Democrats push for tariff refunds, daring vulnerable GOP lawmakers to join them",
+    topic: "Tariff refunds (RELIEF Act)", link:"https://www.ms.now/news/democrats-push-for-tariff-refunds-daring-vulnerable-gop-lawmakers-to-join-them", feature: false, show: true },
+  { date: "Mar 2026", outlet: "Daily Mail", reach: "National", format: "Online",
+    headline: "Hakeem Jeffries and Democrats’ housing crisis / Don Mullen donations",
+    topic: "Housing / political donations", link:"https://www.dailymail.com/news/article-15609981/hakeem-jeffries-housing-crisis-don-mullen-donation-millions.html", feature: false, show: false }
+];
+/* SOCIAL (channel 3)
+   TOTALS: n = the number, dec = decimals to show, suffix = M or K.
+   PLATFORMS: followers shows on the platform button. show: false hides a platform.
+   POSTS: list each platform's top posts, most viewed first.
+     title = a few words on what the post was about.
+     youtube = the video code (the part after "v=" or "/shorts/") and the thumbnail fills in by itself.
+     photo = a screenshot file (e.g. "images/fb1.jpg") for other platforms; leave "" for a colored tile.
+     stat = the small line under the views. */
+var TOTALS = [
+  { n: 12.4, dec: 1, suffix: "M", label: "views on Facebook, Instagram, YouTube and TikTok" },
+  { n: 742, dec: 0, suffix: "K", label: "likes, comments and shares on Facebook and Instagram" },
+  { n: 164, dec: 0, suffix: "K", label: "followers across 7 platforms" }
+];
+var PLATFORMS = [
+  { name: "Facebook",  followers: "45K",   show: true },
+  { name: "Instagram", followers: "48.1K", show: true },
+  { name: "X",         followers: "29.2K", show: true },
+  { name: "YouTube",   followers: "11.8K", show: true },
+  { name: "TikTok",    followers: "12K",   show: true },
+  { name: "Threads",   followers: "10.3K", show: true },
+  { name: "Bluesky",   followers: "7.7K",  show: true },
+  { name: "Substack",  followers: "27",    show: false }
+];
+var POSTS = [
+  { platform: "Facebook", title: "", views: 649532, stat: "14,907 interactions", link: "https://www.facebook.com/reel/948407817902843", youtube: "", photo: "" },
+  { platform: "Facebook", title: "", views: 438419, stat: "17,666 interactions", link: "https://www.facebook.com/reel/1534903374472194", youtube: "", photo: "" },
+  { platform: "Facebook", title: "", views: 430916, stat: "14,101 interactions", link: "https://www.facebook.com/reel/3698059117013164", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 1000000, stat: "58.3K likes · 8,583 shares", link: "https://www.instagram.com/reel/DUCHeFhjOeR/", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 248000, stat: "326 likes · 124 comments", link: "https://www.instagram.com/reel/DboHGUZEqda/", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 192000, stat: "319 likes · 99 comments", link: "https://www.instagram.com/reel/Dba67fkxt2S/", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 105000, stat: "291 likes · 42 reposts", link: "https://x.com/RepHorsford/status/2100296129308934252", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 68400, stat: "129 comments · 22 reposts", link: "https://x.com/RepHorsford/status/2113979322901872806", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 13000, stat: "27 likes · 6 reposts", link: "https://x.com/RepHorsford/status/2127533911483744501", youtube: "", photo: "" },
+  { platform: "YouTube", title: "", views: 714000, stat: "30 likes · 13 comments", link: "https://www.youtube.com/watch?v=seHSdxaT_WM", youtube: "seHSdxaT_WM", photo: "" },
+  { platform: "YouTube", title: "", views: 306000, stat: "Short · 4.4K likes", link: "https://www.youtube.com/shorts/aWpkIcYzj9M", youtube: "aWpkIcYzj9M", photo: "" },
+  { platform: "YouTube", title: "", views: 52000, stat: "Short · 681 likes", link: "https://www.youtube.com/shorts/ejMaSZ-v8jI", youtube: "ejMaSZ-v8jI", photo: "" },
+  { platform: "TikTok", title: "", views: 157300, stat: "11.6K likes · 441 shares", link: "https://www.tiktok.com/t/ZPNWUfLKb/", youtube: "", photo: "" },
+  { platform: "TikTok", title: "", views: 6085, stat: "387 likes · 14 comments", link: "https://www.tiktok.com/t/ZPNWbd6MG/", youtube: "", photo: "" },
+  { platform: "TikTok", title: "", views: 4280, stat: "253 likes · 15 comments", link: "https://www.tiktok.com/t/ZPNWbAYqB/", youtube: "", photo: "" }
+];
+/* ===================== END OF EDITABLE SECTION ===================== */
+</script>
+<script>
+{
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* channel 1: player + episode list */
+  var player = document.getElementById('player'), eps = document.getElementById('eps'), cur = 0;
+  function thumb(e) { return e.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(e.youtube) + '/hqdefault.jpg' : e.photo; }
+  function showEp(i, autoplay) {
+    cur = i; var e = EPISODES[i]; player.innerHTML = '';
+    if (autoplay && e.youtube) {
+      var f = el('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(e.youtube) + '?autoplay=1&rel=0';
+      f.title = e.title; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; player.appendChild(f);
+    } else {
+      var im = el('img'); im.src = thumb(e); im.alt = ''; player.appendChild(im);
+      var c = el('div', 'cap'); c.appendChild(el('b', '', e.title)); c.appendChild(el('span', '', e.where)); player.appendChild(c);
+      var p = el('button', 'play', '▶'); p.type = 'button'; p.setAttribute('aria-label', 'Play ' + e.title);
+      p.addEventListener('click', function () { if (e.youtube) showEp(i, true); else { c.querySelector('span').textContent = 'Add this episode’s YouTube code to play it here.'; } });
+      player.appendChild(p);
+    }
+    eps.querySelectorAll('.ep').forEach(function (b, j) { b.setAttribute('aria-current', String(j === i)); });
+  }
+  EPISODES.forEach(function (e, i) {
+    var b = el('button', 'ep'); b.type = 'button';
+    var im = el('img'); im.src = thumb(e); im.alt = ''; b.appendChild(im);
+    var t = el('div'); t.appendChild(el('b', '', e.title)); t.appendChild(el('span', '', e.where)); b.appendChild(t);
+    b.addEventListener('click', function () { showEp(i, !!e.youtube); });
+    eps.appendChild(b);
+  });
+  showEp(0, false);
+
+  /* channel 2: press wall */
+  var SHOWN = PRESS.filter(function (p) { return p.show !== false; });
+  var press = document.getElementById('press'), pfilter = 'All';
+  var head = el('div', 'phead'), stats = el('div', 'pstats');
+  function countReach(r) { return SHOWN.filter(function (p) { return p.reach === r; }).length; }
+  var outlets = {}; SHOWN.forEach(function (p) { outlets[p.outlet] = 1; });
+  [[SHOWN.length, 'stories'], [Object.keys(outlets).length, 'outlets'], [countReach('National'), 'national']].forEach(function (x) { var d = el('span'); d.appendChild(el('b', '', String(x[0]))); d.appendChild(document.createTextNode(' ' + x[1])); stats.appendChild(d); });
+  var chipsP = el('div', 'pchips');
+  ['All', 'National', 'Nevada', 'Industry'].forEach(function (n) {
+    var c = el('button', 'pchip', n); c.type = 'button'; c.setAttribute('aria-pressed', String(n === 'All'));
+    c.addEventListener('click', function () { pfilter = n; chipsP.querySelectorAll('.pchip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); drawPress(); });
+    chipsP.appendChild(c);
+  });
+  head.appendChild(stats); head.appendChild(chipsP); press.appendChild(head);
+  var pwall = el('div', 'pwall'); press.appendChild(pwall);
+  function card(p, big) {
+    var a = el(p.link ? 'a' : 'div', 'clip' + (big ? ' big' : ''));
+    if (p.link) { a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; }
+    var top = el('div', 'o'); top.appendChild(el('span', '', p.outlet.toUpperCase())); top.appendChild(el('span', 'rch ' + p.reach.toLowerCase(), p.reach)); a.appendChild(top);
+    a.appendChild(el('div', 'h', p.headline));
+    var bot = el('div', 'cfoot'); bot.appendChild(el('div', 'd', [p.date, p.topic].filter(Boolean).join(' \u00B7 ')));
+    if (p.link) { var go = el('span', 'go'); go.appendChild(el('span', 'gt', 'Read the story')); go.appendChild(el('span', 'ga', '\u2197')); bot.appendChild(go); a.setAttribute('aria-label', p.outlet + ': ' + p.headline + ' (opens the article in a new tab)'); }
+    a.appendChild(bot);
+    return a;
+  }
+  function drawPress() {
+    pwall.innerHTML = '';
+    var list = SHOWN.filter(function (p) { return pfilter === 'All' || p.reach === pfilter; });
+    var f = list.filter(function (p) { return p.feature; })[0];
+    if (f) pwall.appendChild(card(f, true));
+    list.forEach(function (p) { if (p !== f) pwall.appendChild(card(p, false)); });
+    pwall.scrollTop = 0;
+  }
+  drawPress();
+
+  /* ticker: headlines twice for a seamless loop */
+  var crawl = document.getElementById('crawl');
+  [0, 1].forEach(function (k) { SHOWN.forEach(function (p) { var s = el(p.link ? 'a' : 'span', '', p.outlet + ': ' + p.headline + '  \u2022'); if (p.link) { s.href = p.link; s.target = '_blank'; s.rel = 'noopener'; } if (k) { s.setAttribute('aria-hidden', 'true'); s.tabIndex = -1; } crawl.appendChild(s); }); });
+  crawl.style.animationDuration = Math.max(60, SHOWN.length * 8) + 's';
+
+  /* channel 3: totals, platform buttons, top posts */
+  var tot = document.getElementById('tot'), phones = document.getElementById('phones'), plats = document.getElementById('plats');
+  var totCounters = [], sfilter = 'All';
+  function short(v) { return v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : v >= 1e3 ? (v >= 1e4 ? Math.round(v / 1e3) : (v / 1e3).toFixed(1).replace(/\.0$/, '')) + 'K' : String(v); }
+  function animate(list) {
+    var t0 = null;
+    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 1400, 1), e = 1 - Math.pow(1 - k, 3);
+      list.forEach(function (c) { c.node.textContent = c.fmt(c.end * e); }); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  TOTALS.forEach(function (t) {
+    var d = el('div'), n = el('div', 'n', '0' + t.suffix); n.style.minWidth = (String(t.n).length + 1) * 0.62 + 'em';
+    d.appendChild(n); d.appendChild(el('div', 'l', t.label)); tot.appendChild(d);
+    totCounters.push({ node: n, end: t.n, fmt: function (v) { return v.toFixed(t.dec) + t.suffix; } });
+  });
+  var GL = { Facebook: 'f', Instagram: '◎', X: '𝕏', YouTube: '▶', TikTok: '♪', Threads: '@', Bluesky: '☁', Substack: 'S' };
+  var shownPlats = PLATFORMS.filter(function (p) { return p.show; });
+  function chip(label, key, sub) {
+    var c = el('button', 'pchip splat'); c.type = 'button'; c.dataset.k = key; c.setAttribute('aria-pressed', String(key === sfilter));
+    var has = key === 'All' || POSTS.some(function (p) { return p.platform === key; });
+    if (!has) { c.disabled = true; c.title = 'Followers only'; }
+    c.appendChild(el('span', '', label)); if (sub) c.appendChild(el('b', '', sub));
+    c.addEventListener('click', function () { sfilter = key; plats.querySelectorAll('.splat').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); drawPosts(true); });
+    plats.appendChild(c);
+  }
+  chip('Top posts', 'All');
+  shownPlats.forEach(function (p) { chip(p.name, p.name, p.followers); });
+  function drawPosts(run) {
+    phones.innerHTML = ''; var list, cs = [];
+    if (sfilter === 'All') {
+      list = []; shownPlats.forEach(function (pl) {
+        var best = POSTS.filter(function (p) { return p.platform === pl.name; }).sort(function (a, b) { return b.views - a.views; })[0];
+        if (best) list.push(best); });
+      list.sort(function (a, b) { return b.views - a.views; });
+    } else list = POSTS.filter(function (p) { return p.platform === sfilter; }).sort(function (a, b) { return b.views - a.views; });
+    list.forEach(function (p, i) {
+      var ph = el(p.link ? 'a' : 'div', 'ph'); if (p.link) { ph.href = p.link; ph.target = '_blank'; ph.rel = 'noopener'; }
+      var key = p.platform.toLowerCase();
+      var sh = el('div', 'shot ' + key);
+      var src = p.photo || (p.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(p.youtube) + '/hqdefault.jpg' : '');
+      if (src) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); }; im.src = src; sh.appendChild(im); }
+      else sh.appendChild(el('span', 'gl', GL[p.platform] || '▶'));
+      sh.appendChild(el('span', 'rk', sfilter === 'All' ? p.platform : '#' + (i + 1)));
+      ph.appendChild(sh);
+      ph.appendChild(el('div', 't' + (p.title ? '' : ' todo'), p.title || '[Add a short title]'));
+      var v = el('div', 'v', '0'); ph.appendChild(v);
+      ph.appendChild(el('div', 's', 'views' + (p.stat ? ' · ' + p.stat : '') + (p.link ? '  →' : '')));
+      cs.push({ node: v, end: p.views, fmt: function (x) { return short(Math.round(x)); } });
+      phones.appendChild(ph);
+    });
+    if (run) animate(cs); else cs.forEach(function (c) { c.node.textContent = c.fmt(c.end); });
+  }
+  drawPosts(false);
+  function count() { animate(totCounters); drawPosts(true); }
+
+  /* channel switching */
+  var names = ['CH 1 · CONGRESSMAN ON THE JOB', 'CH 2 · IN THE HEADLINES', 'CH 3 · MOST VIEWED'];
+  var tabs = [].slice.call(document.querySelectorAll('.ch')), views = [1, 2, 3].map(function (n) { return document.getElementById('v' + n); });
+  var stat = document.getElementById('static');
+  function go(i) {
+    tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+    views.forEach(function (v, j) { v.classList.toggle('on', j === i); v.hidden = j !== i; });
+    document.getElementById('chname').textContent = names[i];
+    if (!reduce) { stat.classList.remove('flash'); void stat.offsetWidth; stat.classList.add('flash'); }
+    if (i !== 0) showEp(cur, false);
+    if (i === 2) count();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { go(i); });
+    t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); var n = (i + d + 3) % 3; go(n); tabs[n].focus(); } });
+  });
+  go(0);
+}
+</script>
+</body>
+</html>
