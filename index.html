@@ -60,17 +60,28 @@ h1 em{color:var(--gold)}
 .clip.big .h{font-size:34px}
 .small{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 /* channel 3 */
-.c3{display:flex;flex-direction:column;gap:18px;height:100%}
-.tot{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:baseline}
-.tot .n{font:400 clamp(44px,6vw,72px)/1 'DM Serif Display',Georgia,serif;color:var(--gold)}
-.tot .l{color:var(--soft)}
-.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex:1}
-.ph{background:#000;border:2px solid #2A3B55;border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.ph img{width:100%;height:150px;object-fit:cover;border-radius:12px}
-.ph .pl{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--mute)}
-.ph .t{font-size:14px;font-weight:600;line-height:1.3}
-.ph .v{font:400 30px/1 'DM Serif Display',Georgia,serif;color:var(--gold);margin-top:auto}
-.ph .s{font-size:12px;color:var(--mute)}
+.c3{display:flex;flex-direction:column;gap:14px;min-height:100%}
+.tot{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:flex-start}
+.tot>div{max-width:250px}
+.tot .n{font:400 clamp(40px,5vw,60px)/1 'DM Serif Display',Georgia,serif;color:var(--gold)}
+.tot .l{color:var(--soft);font-size:13px;line-height:1.35;margin-top:4px}
+.splat{display:inline-flex;align-items:center;gap:7px}
+.splat b{font-weight:700;color:var(--mute);font-size:12px}
+.splat[aria-pressed=true] b{color:var(--navy)}
+.splat:disabled{cursor:default;opacity:.7}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.ph{background:#000;border:2px solid #2A3B55;border-radius:20px;padding:9px;display:flex;flex-direction:column;gap:6px;color:#fff;text-decoration:none;transition:border-color .2s,transform .2s}
+a.ph:hover{border-color:var(--gold);transform:translateY(-2px)}
+.shot{position:relative;height:110px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .gl{font:700 40px/1 Inter,sans-serif;color:#fff;opacity:.95}
+.shot .rk{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:999px}
+.shot.facebook{background:#1877F2}.shot.instagram{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}
+.shot.x{background:#14171A}.shot.youtube{background:#E62117}.shot.tiktok{background:linear-gradient(135deg,#25F4EE,#111 45%,#111 55%,#FE2C55)}
+.ph .t{font-size:13px;font-weight:600;line-height:1.3}
+.ph .t.todo{color:var(--mute);font-style:italic;font-weight:400}
+.ph .v{font:400 28px/1 'DM Serif Display',Georgia,serif;color:var(--gold);margin-top:auto}
+.ph .s{font-size:11.5px;color:var(--mute);line-height:1.35}
 /* ticker */
 .tick{display:flex;align-items:center;border-top:1px solid var(--line);background:var(--gold);color:var(--navy);height:44px;overflow:hidden}
 .tick .lb{position:relative;z-index:2;flex:none;padding:0 14px;height:100%;display:flex;align-items:center;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px}
@@ -82,7 +93,7 @@ h1 em{color:var(--gold)}
 @media (max-width:760px){
   .c1,.c2{grid-template-columns:1fr}.eps{flex-direction:row;overflow-x:auto;max-height:none}.ep{flex:0 0 240px}
   .small{grid-template-columns:1fr}.clip.big{min-height:200px}.clip.big .h{font-size:26px}
-  .phones{grid-template-columns:repeat(3,minmax(200px,1fr));overflow-x:auto}.screen{height:560px}
+  .phones{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{height:560px}
 }
 @media (prefers-reduced-motion:reduce){.crawl{animation:none}.live i{animation:none}.view{transition:none}.static.flash{animation:none}}
 
@@ -136,6 +147,7 @@ body>.wrap{width:100%}
       <section class="view" id="v3" role="tabpanel" aria-labelledby="t3" hidden>
         <div class="c3">
           <div class="tot" id="tot"></div>
+          <div class="pchips" id="plats" aria-label="Platforms"></div>
           <div class="phones" id="phones"></div>
         </div>
       </section>
@@ -143,7 +155,7 @@ body>.wrap{width:100%}
     </div>
     <div class="tick" aria-label="Headlines"><span class="lb">HEADLINES</span><div class="crawl" id="crawl"></div></div>
   </div>
-  <p class="note">Sample content: photos and post numbers are from 2025; videos are placeholders.</p>
+  <p class="note">Draft: episode videos and post titles still to come.</p>
 </div>
 
 <script>
@@ -286,14 +298,45 @@ var PRESS = [
     headline: "Hakeem Jeffries and Democrats’ housing crisis / Don Mullen donations",
     topic: "Housing / political donations", link:"https://www.dailymail.com/news/article-15609981/hakeem-jeffries-housing-crisis-don-mullen-donation-millions.html", feature: false, show: false }
 ];
+/* SOCIAL (channel 3)
+   TOTALS: n = the number, dec = decimals to show, suffix = M or K.
+   PLATFORMS: followers shows on the platform button. show: false hides a platform.
+   POSTS: list each platform's top posts, most viewed first.
+     title = a few words on what the post was about.
+     youtube = the video code (the part after "v=" or "/shorts/") and the thumbnail fills in by itself.
+     photo = a screenshot file (e.g. "images/fb1.jpg") for other platforms; leave "" for a colored tile.
+     stat = the small line under the views. */
 var TOTALS = [
-  { n: 0, suffix: "M+", label: "[total views across platforms]" },
-  { n: 0, suffix: "K", label: "[new followers this year]" }
+  { n: 12.4, dec: 1, suffix: "M", label: "views on Facebook, Instagram, YouTube and TikTok" },
+  { n: 742, dec: 0, suffix: "K", label: "likes, comments and shares on Facebook and Instagram" },
+  { n: 164, dec: 0, suffix: "K", label: "followers across 7 platforms" }
+];
+var PLATFORMS = [
+  { name: "Facebook",  followers: "45K",   show: true },
+  { name: "Instagram", followers: "48.1K", show: true },
+  { name: "X",         followers: "29.2K", show: true },
+  { name: "YouTube",   followers: "11.8K", show: true },
+  { name: "TikTok",    followers: "12K",   show: true },
+  { name: "Threads",   followers: "10.3K", show: true },
+  { name: "Bluesky",   followers: "7.7K",  show: true },
+  { name: "Substack",  followers: "27",    show: false }
 ];
 var POSTS = [
-  { platform: "X", title: "Let's break down what happened in America today", views: 9400000, shares: 12000, photo: "images/interview.jpg", link: "" },
-  { platform: "INSTAGRAM", title: "Ice oversight visit", views: 6000000, shares: 29000, photo: "images/tips.jpg", link: "" },
-  { platform: "FACEBOOK", title: "$250M for a new White House ballroom", views: 927289, shares: 25000, photo: "images/selfie.jpg", link: "" }
+  { platform: "Facebook", title: "", views: 649532, stat: "14,907 interactions", link: "https://www.facebook.com/reel/948407817902843", youtube: "", photo: "" },
+  { platform: "Facebook", title: "", views: 438419, stat: "17,666 interactions", link: "https://www.facebook.com/reel/1534903374472194", youtube: "", photo: "" },
+  { platform: "Facebook", title: "", views: 430916, stat: "14,101 interactions", link: "https://www.facebook.com/reel/3698059117013164", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 1000000, stat: "58.3K likes · 8,583 shares", link: "https://www.instagram.com/reel/DUCHeFhjOeR/", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 248000, stat: "326 likes · 124 comments", link: "https://www.instagram.com/reel/DboHGUZEqda/", youtube: "", photo: "" },
+  { platform: "Instagram", title: "", views: 192000, stat: "319 likes · 99 comments", link: "https://www.instagram.com/reel/Dba67fkxt2S/", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 105000, stat: "291 likes · 42 reposts", link: "https://x.com/RepHorsford/status/2100296129308934252", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 68400, stat: "129 comments · 22 reposts", link: "https://x.com/RepHorsford/status/2113979322901872806", youtube: "", photo: "" },
+  { platform: "X", title: "", views: 13000, stat: "27 likes · 6 reposts", link: "https://x.com/RepHorsford/status/2127533911483744501", youtube: "", photo: "" },
+  { platform: "YouTube", title: "", views: 714000, stat: "30 likes · 13 comments", link: "https://www.youtube.com/watch?v=seHSdxaT_WM", youtube: "seHSdxaT_WM", photo: "" },
+  { platform: "YouTube", title: "", views: 306000, stat: "Short · 4.4K likes", link: "https://www.youtube.com/shorts/aWpkIcYzj9M", youtube: "aWpkIcYzj9M", photo: "" },
+  { platform: "YouTube", title: "", views: 52000, stat: "Short · 681 likes", link: "https://www.youtube.com/shorts/ejMaSZ-v8jI", youtube: "ejMaSZ-v8jI", photo: "" },
+  { platform: "TikTok", title: "", views: 157300, stat: "11.6K likes · 441 shares", link: "https://www.tiktok.com/t/ZPNWUfLKb/", youtube: "", photo: "" },
+  { platform: "TikTok", title: "", views: 6085, stat: "387 likes · 14 comments", link: "https://www.tiktok.com/t/ZPNWbd6MG/", youtube: "", photo: "" },
+  { platform: "TikTok", title: "", views: 4280, stat: "253 likes · 15 comments", link: "https://www.tiktok.com/t/ZPNWbAYqB/", youtube: "", photo: "" }
 ];
 /* ===================== END OF EDITABLE SECTION ===================== */
 </script>
@@ -366,24 +409,60 @@ var POSTS = [
   [0, 1].forEach(function (k) { SHOWN.forEach(function (p) { var s = el(p.link ? 'a' : 'span', '', p.outlet + ': ' + p.headline + '  \u2022'); if (p.link) { s.href = p.link; s.target = '_blank'; s.rel = 'noopener'; } if (k) { s.setAttribute('aria-hidden', 'true'); s.tabIndex = -1; } crawl.appendChild(s); }); });
   crawl.style.animationDuration = Math.max(60, SHOWN.length * 8) + 's';
 
-  /* channel 3: totals + phones with counting views */
-  var tot = document.getElementById('tot'), phones = document.getElementById('phones'), counters = [];
-  TOTALS.forEach(function (t) { var d = el('div'); var n = el('div', 'n', t.n ? '0' : '[#]'); d.appendChild(n); d.appendChild(el('div', 'l', t.label)); tot.appendChild(d); if (t.n) counters.push({ node: n, end: t.n, fmt: function (v) { return v.toLocaleString() + t.suffix; } }); });
-  function short(v) { return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(v); }
-  POSTS.forEach(function (p) {
-    var ph = el(p.link ? 'a' : 'div', 'ph'); if (p.link) { ph.href = p.link; ph.target = '_blank'; ph.rel = 'noopener'; ph.style.textDecoration = 'none'; ph.style.color = '#fff'; }
-    var im = el('img'); im.src = p.photo; im.alt = ''; ph.appendChild(im);
-    ph.appendChild(el('div', 'pl', p.platform)); ph.appendChild(el('div', 't', p.title));
-    var v = el('div', 'v', '0'); ph.appendChild(v); ph.appendChild(el('div', 's', 'views · ' + short(p.shares) + ' shares'));
-    counters.push({ node: v, end: p.views, fmt: short });
-    phones.appendChild(ph);
-  });
-  function count() {
+  /* channel 3: totals, platform buttons, top posts */
+  var tot = document.getElementById('tot'), phones = document.getElementById('phones'), plats = document.getElementById('plats');
+  var totCounters = [], sfilter = 'All';
+  function short(v) { return v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : v >= 1e3 ? (v >= 1e4 ? Math.round(v / 1e3) : (v / 1e3).toFixed(1).replace(/\.0$/, '')) + 'K' : String(v); }
+  function animate(list) {
     var t0 = null;
-    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - k, 3);
-      counters.forEach(function (c) { c.node.textContent = c.fmt(Math.round(c.end * e)); }); if (k < 1) requestAnimationFrame(step); }
+    function step(t) { if (!t0) t0 = t; var k = reduce ? 1 : Math.min((t - t0) / 1400, 1), e = 1 - Math.pow(1 - k, 3);
+      list.forEach(function (c) { c.node.textContent = c.fmt(c.end * e); }); if (k < 1) requestAnimationFrame(step); }
     requestAnimationFrame(step);
   }
+  TOTALS.forEach(function (t) {
+    var d = el('div'), n = el('div', 'n', '0' + t.suffix); n.style.minWidth = (String(t.n).length + 1) * 0.62 + 'em';
+    d.appendChild(n); d.appendChild(el('div', 'l', t.label)); tot.appendChild(d);
+    totCounters.push({ node: n, end: t.n, fmt: function (v) { return v.toFixed(t.dec) + t.suffix; } });
+  });
+  var GL = { Facebook: 'f', Instagram: '◎', X: '𝕏', YouTube: '▶', TikTok: '♪', Threads: '@', Bluesky: '☁', Substack: 'S' };
+  var shownPlats = PLATFORMS.filter(function (p) { return p.show; });
+  function chip(label, key, sub) {
+    var c = el('button', 'pchip splat'); c.type = 'button'; c.dataset.k = key; c.setAttribute('aria-pressed', String(key === sfilter));
+    var has = key === 'All' || POSTS.some(function (p) { return p.platform === key; });
+    if (!has) { c.disabled = true; c.title = 'Followers only'; }
+    c.appendChild(el('span', '', label)); if (sub) c.appendChild(el('b', '', sub));
+    c.addEventListener('click', function () { sfilter = key; plats.querySelectorAll('.splat').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); drawPosts(true); });
+    plats.appendChild(c);
+  }
+  chip('Top posts', 'All');
+  shownPlats.forEach(function (p) { chip(p.name, p.name, p.followers); });
+  function drawPosts(run) {
+    phones.innerHTML = ''; var list, cs = [];
+    if (sfilter === 'All') {
+      list = []; shownPlats.forEach(function (pl) {
+        var best = POSTS.filter(function (p) { return p.platform === pl.name; }).sort(function (a, b) { return b.views - a.views; })[0];
+        if (best) list.push(best); });
+      list.sort(function (a, b) { return b.views - a.views; });
+    } else list = POSTS.filter(function (p) { return p.platform === sfilter; }).sort(function (a, b) { return b.views - a.views; });
+    list.forEach(function (p, i) {
+      var ph = el(p.link ? 'a' : 'div', 'ph'); if (p.link) { ph.href = p.link; ph.target = '_blank'; ph.rel = 'noopener'; }
+      var key = p.platform.toLowerCase();
+      var sh = el('div', 'shot ' + key);
+      var src = p.photo || (p.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(p.youtube) + '/hqdefault.jpg' : '');
+      if (src) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); }; im.src = src; sh.appendChild(im); }
+      else sh.appendChild(el('span', 'gl', GL[p.platform] || '▶'));
+      sh.appendChild(el('span', 'rk', sfilter === 'All' ? p.platform : '#' + (i + 1)));
+      ph.appendChild(sh);
+      ph.appendChild(el('div', 't' + (p.title ? '' : ' todo'), p.title || '[Add a short title]'));
+      var v = el('div', 'v', '0'); ph.appendChild(v);
+      ph.appendChild(el('div', 's', 'views' + (p.stat ? ' · ' + p.stat : '') + (p.link ? '  →' : '')));
+      cs.push({ node: v, end: p.views, fmt: function (x) { return short(Math.round(x)); } });
+      phones.appendChild(ph);
+    });
+    if (run) animate(cs); else cs.forEach(function (c) { c.node.textContent = c.fmt(c.end); });
+  }
+  drawPosts(false);
+  function count() { animate(totCounters); drawPosts(true); }
 
   /* channel switching */
   var names = ['CH 1 · CONGRESSMAN ON THE JOB', 'CH 2 · IN THE HEADLINES', 'CH 3 · MOST VIEWED'];
