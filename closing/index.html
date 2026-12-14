@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you, Nevada!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A1628;--navy2:#13263F;--gold:#F2A93B;--gold-d:#B8761A;--cream:#F7F1E6;--ink:#0A1628;--soft:#3B4A5E;--line:#E4D9C6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1136px;margin:0 auto;padding:48px 24px 40px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.eye{margin:0 0 10px;color:var(--gold-d);font-size:13px;font-weight:700;letter-spacing:3px}
+h1{margin:0;font:400 clamp(40px,6vw,68px)/1.02 'DM Serif Display',Georgia,serif}
+h1 em{color:var(--gold-d)}
+.subh{margin:16px 0 0;font:400 clamp(20px,2.2vw,25px)/1.35 'DM Serif Display',Georgia,serif;color:var(--ink)}
+.intro{margin:0;color:var(--soft);font-size:17px;line-height:1.6}
+.sig{margin-top:18px;display:flex;align-items:center;gap:14px}
+.sig img{height:54px;width:auto}
+.sig span{font-size:13px;color:var(--soft);line-height:1.35}
+.cards{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--navy);color:#fff;border-radius:18px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:24px;top:0;width:44px;height:4px;background:var(--gold);border-radius:0 0 3px 3px}
+.card .k{font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--gold)}
+.card h2{margin:0;font:400 27px/1.15 'DM Serif Display',Georgia,serif}
+.card p{margin:0;color:#C9D4E3;font-size:15px;line-height:1.5}
+.card .grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;background:var(--gold);color:var(--navy);font-weight:700;font-size:15px;text-decoration:none;padding:12px 18px;border-radius:999px;transition:transform .15s,background .15s}
+.btn:hover{background:#FFBF5C;transform:translateY(-1px)}
+.btn:focus-visible,.soc a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.offices{margin:2px 0 4px;padding:0;list-style:none;font-size:14px;color:#C9D4E3;line-height:1.45}
+.offices li+li{margin-top:8px}
+.offices b{color:#fff;font-weight:600}
+.offices a{color:#fff;text-decoration:underline;text-decoration-color:rgba(242,169,59,.6);text-underline-offset:3px}
+.soc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.soc a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--navy2);border:1px solid #24364F;color:#fff;text-decoration:none;font-size:14px;font-weight:600;transition:border-color .15s,transform .15s}
+.soc a:hover{border-color:var(--gold);transform:translateY(-1px)}
+.soc i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--gold);color:var(--navy);font-size:13px;font-weight:800;flex:none}
+.foot{margin-top:26px;font-size:13px;color:var(--soft)}
+@media (max-width:900px){.top{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.wrap{padding:36px 18px 32px}}
+@media (prefers-reduced-motion:reduce){.btn,.soc a{transition:none}}
+</style>
+</head>
+<body>
+<!-- ===================== EDIT YOUR CONTENT HERE =====================
+   Change the words between the tags below. Links go inside href="...".
+==================================================================== -->
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="eye">LOOKING AHEAD TO 2027</p>
+      <h1>Thank you, <em>Nevada!</em></h1>
+      <p class="subh">Help me plan my route for 2027. Reach out to my offices and share your ideas!</p>
+    </div>
+    <div>
+      <p class="intro">In 2027, we’ll keep fighting to lower costs for Nevada families, push the FULL HOUSE Act and the rest of our bills across the finish line, and bring Congressman on the Job, town halls and roundtables to even more corners of the district, from the Las Vegas Valley to our rural towns. The best ideas come from you, so tell us where to go next.</p>
+      <div class="sig"><img src="images/signature.png" alt="Steven Horsford’s signature"><span>Congressman Steven Horsford<br>Nevada’s Fourth District</span></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <section class="card" aria-labelledby="c1">
+      <span class="k">GET HELP</span>
+      <h2 id="c1">Stuck with a federal agency?</h2>
+      <p class="grow">Social Security, the VA, the IRS, passports, immigration and more. Our caseworkers can help you cut through the red tape.</p>
+      <a class="btn" href="https://horsford.house.gov/services/help-federal-agency" target="_blank" rel="noopener">Request help <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="card" aria-labelledby="c2">
+      <span class="k">CONTACT US</span>
+      <h2 id="c2">Share your ideas</h2>
+      <ul class="offices grow">
+        <li><b>North Las Vegas office</b><br>2250 N Las Vegas Blvd, Suite 500<br><a href="tel:+17029639360">(702) 963-9360</a></li>
+        <li><b>Washington, D.C. office</b><br>406 Cannon House Office Building<br><a href="tel:+12022259894">(202) 225-9894</a></li>
+      </ul>
+      <a class="btn" href="https://horsford.house.gov/contact" target="_blank" rel="noopener">Contact my office <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="card" aria-labelledby="c3">
+      <span class="k">FOLLOW ALONG</span>
+      <h2 id="c3">See where we go next</h2>
+      <p>Follow the work as it happens across NV‑04.</p>
+      <div class="soc">
+        <a href="https://www.facebook.com/RepHorsford/" target="_blank" rel="noopener"><i aria-hidden="true">f</i>Facebook</a>
+        <a href="https://www.instagram.com/rephorsford/" target="_blank" rel="noopener"><i aria-hidden="true">◎</i>Instagram</a>
+        <a href="https://x.com/RepHorsford" target="_blank" rel="noopener"><i aria-hidden="true">𝕏</i>X</a>
+        <a href="https://www.youtube.com/channel/UCNEpy5bPXiyAavRzYnPlhDQ" target="_blank" rel="noopener"><i aria-hidden="true">▶</i>YouTube</a>
+        <a href="https://www.threads.com/@rephorsford" target="_blank" rel="noopener"><i aria-hidden="true">@</i>Threads</a>
+        <a href="https://bsky.app/profile/repstevenhorsford.bsky.social" target="_blank" rel="noopener"><i aria-hidden="true">☁</i>Bluesky</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>
