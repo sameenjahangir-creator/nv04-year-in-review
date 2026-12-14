@@ -3,106 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A letter from Congressman Horsford</title>
+<title>Nevada's Year, Our Work: 2026 in Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: personal, warm, direct. IDEA: a signed letter on good paper, with his photo beside it.
-   PICTURE: the portrait, full height. COLOUR/TYPE: cream paper, navy ink, gold accents; DM Serif + Inter + a signature script.
-   LAYOUT: photo left, letter right; on phones a small photo beside his name and the letter below. */
+/* Opening section: report title + description, then the Congressman's letter.
+   The letter scrolls inside its own box so the section fits any embed height. */
 :root{--cream:#F7F1E6;--paper:#FFFDF8;--navy:#0A1628;--gold:#F2A93B;--goldt:#9A5B0B;--body:#3B4A5E;--mute:#5B6B80;--line:#E2DACB}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--cream);color:var(--navy);font:17px/1.7 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1200px;margin:0 auto;padding:40px max(4vw,16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
-.photo{position:relative}
-.photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 20%;border-radius:6px}
-.photo .vid{position:absolute;inset:0;border:0;width:100%;height:100%;border-radius:6px;background:#000}
-.watch{margin-top:14px;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font:600 15px Inter,sans-serif;cursor:pointer}
-.watch:hover{background:var(--navy);color:#fff}
-.watch:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.eye{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--goldt)}
-.who{display:none}
-h1{margin:0 0 22px;font:400 clamp(34px,4.2vw,52px)/1.05 'DM Serif Display',Georgia,serif;text-wrap:balance}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--navy);font:17px/1.7 Inter,system-ui,sans-serif;overflow:hidden}
+.page{height:100vh;max-width:1240px;margin:0 auto;padding:32px max(4vw,16px) 28px;display:flex;flex-direction:column;gap:22px}
+.head .eye{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--goldt)}
+h1{margin:0;font:400 clamp(34px,5vw,60px)/1.02 'DM Serif Display',Georgia,serif;text-wrap:balance}
 h1 em{color:var(--goldt)}
-.letter p{margin:0 0 16px;color:var(--body);max-width:62ch}
-.letter p.open{font:400 22px/1.4 'DM Serif Display',Georgia,serif;color:var(--navy)}
-.sig{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
-.sig .script{font:400 54px/1 'Mrs Saint Delafield',cursive;color:var(--navy);margin:0}
-.sig .name{margin:8px 0 0;font-weight:700}
-.sig .title{margin:0;color:var(--mute);font-size:15px}
-.draft{margin-top:14px;font-size:13px;color:#A3361E;font-weight:600}
+.desc{margin:12px 0 0;max-width:760px;color:var(--body);font-size:18px;line-height:1.55}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
+.photo{position:relative;border-radius:8px;overflow:hidden;background:#ddd}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:53% 45%}
+.photo .vid{position:absolute;inset:0;border:0;width:100%;height:100%;background:#000}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 12px;color:#fff;font-size:13px;line-height:1.4;background:linear-gradient(transparent,rgba(10,22,40,.85))}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:0;display:flex}
+.scroll{flex:1;overflow-y:auto;padding:30px 36px 24px;scrollbar-width:thin;scrollbar-color:#CDBFA6 transparent}
+.scroll:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.lt .from{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--mute)}
+.lt p{margin:0 0 16px;color:var(--body);max-width:64ch}
+.lt p.open{font:400 24px/1.3 'DM Serif Display',Georgia,serif;color:var(--navy)}
+.sig{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.sig p{margin:0}
+.sig img{display:block;height:64px;width:auto;margin:8px 0 6px}
+.sig .name{font-weight:700;color:var(--navy)}
+.sig .title{color:var(--mute);font-size:15px}
+.more{position:absolute;left:1px;right:1px;bottom:1px;height:84px;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;background:linear-gradient(rgba(255,253,248,0),var(--paper) 70%);pointer-events:none;transition:opacity .3s}
+.more span{pointer-events:auto;cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);background:var(--gold);padding:7px 14px;border-radius:999px}
+.more.gone{opacity:0}.more.gone span{pointer-events:none}
+.watch{margin-top:16px;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font:600 15px Inter,sans-serif;cursor:pointer}
+.watch:hover{background:var(--navy);color:#fff}
+.draft{margin-top:12px;font-size:13px;color:#A3361E;font-weight:600}
 @media (max-width:900px){
-  .wrap{grid-template-columns:1fr;gap:18px;padding-top:24px}
-  .photo{display:none}
-  .who{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-  .who img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 15%}
-  .who b{display:block;font-size:16px}.who span{font-size:14px;color:var(--mute)}
-  .letter p.open{font-size:19px}
-  html,body{font-size:15.5px;line-height:1.55}
-  .letter p{margin-bottom:12px}
-  h1{font-size:30px;margin-bottom:14px}
-  .sig{margin-top:14px;padding-top:12px}
-  .sig .script{font-size:44px}
-  .eye{margin-bottom:10px}
+  html,body{font-size:15.5px;line-height:1.6}
+  .page{padding:22px 16px 18px;gap:14px}
+  .desc{font-size:15.5px}
+  .main{grid-template-columns:1fr;grid-template-rows:180px minmax(0,1fr);gap:14px}
+  .cap{display:none}
+  .scroll{padding:22px 20px 18px}
+  .lt p.open{font-size:20px}
 }
-
-body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-body>.wrap{width:100%}
+@media (prefers-reduced-motion:reduce){.more{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="photo" id="photo">
-    <img id="portrait" src="images/portrait.jpg" alt="Congressman Steven Horsford">
-  </div>
-  <div class="letter">
-    <p class="eye">A LETTER FROM YOUR CONGRESSMAN</p>
-    <div class="who"><img src="images/portrait.jpg" alt=""><div><b>Congressman Steven Horsford</b><span>Nevada’s 4th District</span></div></div>
-    <h1>Every number has <em>a name.</em></h1>
-    <div id="text"></div>
-    <div class="sig">
-      <p class="script" aria-hidden="true">Steven Horsford</p>
-      <p class="name">Steven Horsford</p>
-      <p class="title">Member of Congress, Nevada’s 4th District</p>
+<div class="page">
+  <header class="head">
+    <p class="eye">2026 IN REVIEW · NEVADA’S 4TH DISTRICT</p>
+    <h1 id="title"></h1>
+    <p class="desc" id="desc"></p>
+  </header>
+  <div class="main">
+    <div class="photo" id="photo">
+      <img id="photoimg" alt="">
+      <div class="cap" id="cap"></div>
     </div>
-    <div id="watchwrap"></div>
-    <p class="draft" id="draft">Draft letter: needs approval before launch.</p>
+    <div class="card">
+      <div class="scroll" id="scroll" tabindex="0" aria-label="Letter from Congressman Horsford">
+        <div class="lt">
+          <p class="from">A LETTER FROM CONGRESSMAN STEVEN HORSFORD</p>
+          <div id="text"></div>
+          <div class="sig">
+            <p>Sincerely,</p>
+            <img src="images/signature.png" alt="Steven Horsford signature">
+            <p class="name">Congressman Steven Horsford</p>
+            <p class="title">Nevada’s Fourth District</p>
+          </div>
+          <div id="watchwrap"></div>
+          <p class="draft" id="draft">Draft letter: needs approval before launch.</p>
+        </div>
+      </div>
+      <div class="more" id="more"><span>Scroll to keep reading ↓</span></div>
+    </div>
   </div>
 </div>
 
 <script>
-/* ===================== EDIT THE LETTER HERE =====================
-   Each line in PARAGRAPHS is one paragraph. The first one is shown larger.
-   VIDEO: optional. Put the YouTube code (the part after "v=") to show a
-   "Watch the video message" button. Leave "" to hide it.
-   DRAFT: set to false once the letter is approved (hides the red note).
+/* ===================== EDIT THE PAGE HERE =====================
+   TITLE: the report title. Words inside *stars* turn gold.
+   DESCRIPTION: the line under the title.
+   PHOTO / PHOTO_ALT / CAPTION: the picture beside the letter. CAPTION can be "".
+   PARAGRAPHS: one line per paragraph. The first one is shown larger.
+   VIDEO: optional YouTube code (the part after "v="). Leave "" to hide.
+   DRAFT: true shows a red "needs approval" note.
 ================================================================== */
+var TITLE = "Nevada’s Year, *Our Work*: 2026 in Review";
+var DESCRIPTION = "In 2026, Congressman Steven Horsford and his team answered more than 90,000 calls and emails and secured more than $487 million for Nevada’s 4th District. Here is the year, told through the people we served and the work we did together.";
+var PHOTO = "images/students-capitol.jpg";
+var PHOTO_ALT = "Congressman Horsford smiling among a large group of students outside the U.S. Capitol";
+var CAPTION = "";
 var PARAGRAPHS = [
-  "Dear neighbors,",
-  "When I took the oath to represent Nevada’s 4th District, I made a promise: to show up for you, in our communities, on the phone and on the House floor.",
-  "This year, that promise looked like 90,712 calls and emails answered by my team, 1,391 cases opened with federal agencies and more than $487 million in federal grants secured for our communities. It looked like town halls and mobile office hours from North Las Vegas to Caliente, and legislation written from the conversations I had with you.",
-  "Behind every one of those numbers is a name: [a veteran who finally received his benefits], [a family who kept their home], [a small business that kept its doors open]. This page tells their stories.",
-  "I’m proud of what we accomplished together in 2026, and there is more work ahead. If you ever need help with a federal agency, my office is here for you.",
-  "Thank you for the honor of serving you."
+  "Dear Neighbor,",
+  "As this year comes to a close, I want to start with a simple thank you. Thank you for showing up for your communities. Thank you for sharing your stories and experiences with me. And thank you for trusting me to be your representative.",
+  "Because the ideas I brought to Congress this year didn’t come from a committee room. They came from conversations on the road across Nevada’s Fourth Congressional District.",
+  "Veterans in Pahrump who drive hours to see a specialist. Tipped workers who need tax relief that works for working people. Women in rural parts of Nevada who don’t have access to maternal care. And small-business owners in the Historic Westside working harder than ever to keep the doors open. Those conversations set the direction for my work this year.",
+  "That’s why I spend so much time at home, and why I show up with real help. This year, I hosted 105 events and joined 637 more across our district. I walked the Arts District with small-business owners, sat down with employers and workers in Mesquite to talk technology and workforce training, and rolled up my sleeves alongside you in my Congressman on the Job series to see firsthand the challenges our businesses face every day. During the August recess, my team hosted more conversations focused on lowering costs than any of my Democratic colleagues, because affordability is what I hear about most, and it’s what I will deliver on.",
+  "You wrote to my office 88,251 times and called 2,461 times, and my team answered with action. We fixed a Medicare coverage problem, so a neighbor could keep seeing their doctors. We got a constituent’s stalled Social Security benefits back on track, so he could pay rent and buy food. We secured an urgent passport appointment for a family that couldn’t wait.",
+  "Your concerns and day-to-day struggles shaped my work in Congress. When rent and home prices put housing out of reach, I made sure the 21st Century ROAD to Housing Act would stop Wall Street investors from buying up our neighborhoods and expand benefits for veterans who served our country. Hospitality workers wanted relief that lasts, so we wrote the TIP Improvement Act together so families could stretch their paychecks a little further.",
+  "And I never let partisanship get in the way of delivering for Nevadans. When online prediction markets started to threaten Nevada’s economy, I worked across the aisle and called my friend, Rep. Mark Amodei in Reno, to help me protect state and tribal rights. When the tax law changed, forcing people to pay income taxes on gambling losses, I again reached across the aisle and found bipartisanship on a commonsense issue, and wrote my FULL HOUSE Act to restore fair taxation.",
+  "I made sure the federal government understood the needs of Nevadans and our communities. My team brought home $9.8 million for 17 community projects, helped Nevada organizations win more than $487 million in federal grants, and opened 1,391 cases to help neighbors get answers from Social Security, the VA and other federal agencies.",
+  "I know this year has been hard on Nevada families. On average, families in my district are paying about $4,300 more for basic living expenses, with groceries alone running more than $1,000 a month. Illegal tariffs drove prices up even further. And with the enhanced Affordable Care Act tax credits gone, 20,000 people in my district are paying more for health insurance. Many of you are putting in long hours and still can’t get ahead. But we’re not done fighting.",
+  "The road ahead looks different. In the new Congress, I’ll serve as Co-Chair of the Steering and Policy Committee, which helps set the agenda the House will take up. I’ll use that seat to push for what you’ve told me matters most. In the first 100 days, I’ll fight to restore the Affordable Care Act tax credits that expired, so the 20,000 people in our district now paying more for health insurance get relief. I’ll keep working to lower everyday costs, from rent to groceries, and to get the FULL HOUSE Act signed into law.",
+  "Inside this report, you’ll find the road we traveled together this year, stop by stop, across Nevada’s Fourth Congressional District. Every stop on the map is a real conversation with real Nevadans. Please keep reaching out and telling me what’s on your mind, because what you tell me will set the route for 2027. My door is always open.",
+  "Happy holidays and best wishes for the new year."
 ];
 var VIDEO = "";
-var DRAFT = true;
+var DRAFT = false;
 /* =================== END OF EDITABLE SECTION =================== */
 </script>
 <script>
 {
+  var h = document.getElementById('title');
+  TITLE.split('*').forEach(function (part, i) { var n = i % 2 ? document.createElement('em') : document.createTextNode(part); if (i % 2) n.textContent = part; h.appendChild(n); });
+  document.getElementById('desc').textContent = DESCRIPTION;
+  var im = document.getElementById('photoimg'); im.src = PHOTO; im.alt = PHOTO_ALT;
+  var cap = document.getElementById('cap'); if (CAPTION) cap.textContent = CAPTION; else cap.remove();
   var text = document.getElementById('text');
   PARAGRAPHS.forEach(function (t, i) { var p = document.createElement('p'); if (i === 0) p.className = 'open'; p.textContent = t; text.appendChild(p); });
   if (!DRAFT) document.getElementById('draft').remove();
+
+  var sc = document.getElementById('scroll'), more = document.getElementById('more');
+  function check() { more.classList.toggle('gone', sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 30); }
+  sc.addEventListener('scroll', check); window.addEventListener('resize', check); check();
+  more.querySelector('span').addEventListener('click', function () { sc.scrollBy({ top: sc.clientHeight * 0.8, behavior: 'smooth' }); });
+
   if (VIDEO) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'watch'; b.textContent = '▶  Watch the video message';
     b.addEventListener('click', function () {
       var f = document.createElement('iframe'); f.className = 'vid'; f.title = 'Video message from Congressman Horsford';
       f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO) + '?autoplay=1&rel=0';
       f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-      var ph = document.getElementById('photo');
-      if (getComputedStyle(ph).display === 'none') { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(VIDEO), '_blank'); return; }
-      ph.appendChild(f); b.remove();
+      document.getElementById('photo').appendChild(f); b.remove();
     });
     document.getElementById('watchwrap').appendChild(b);
   }
