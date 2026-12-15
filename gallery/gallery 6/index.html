@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 in pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: title row, a photo wall (6-column puzzle on desktop, 2 columns on phones),
+   arrows to flip to the next wall of photos, dots underneath, full-size viewer on tap. */
+:root{--navy:#0A1628;--navy2:#13263F;--line:#24364F;--gold:#F2A93B;--soft:#C9D4E3;--mute:#8FA3BD}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:#fff;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:28px max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;margin-bottom:16px}
+.eye{margin:0 0 6px;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:3px}
+h1{margin:0;font:400 clamp(30px,4.2vw,46px)/1.05 'DM Serif Display',Georgia,serif}
+h1 em{color:var(--gold)}
+.gintro{margin:10px 0 0;color:var(--soft);font-size:16px;line-height:1.5;max-width:620px}
+.pager{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.pager b{color:#fff;font-weight:600}
+.pbtn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--navy2);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s}
+.pbtn:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* wall */
+.wallw{position:relative}
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,110px);gap:10px;transition:opacity .25s,transform .25s}
+.mosaic.out{opacity:0;transform:translateX(var(--dx,0))}
+.tile{position:relative;border:0;padding:0;overflow:hidden;border-radius:10px;cursor:pointer;background:var(--navy2);font:inherit;color:#fff}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.06)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cap{position:absolute;inset:auto 0 0 0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(6,14,26,.92));text-align:left;opacity:0;transition:opacity .25s}
+.tile:hover .cap,.tile:focus-visible .cap{opacity:1}
+.cap b{display:block;font:400 17px/1.15 'DM Serif Display',Georgia,serif}
+.cap span{font-size:12px;color:var(--soft)}
+.tile.hero .cap b{font-size:25px}
+.side{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(10,22,40,.8);color:#fff;font-size:20px;cursor:pointer;z-index:3;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s}
+.side:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.side.pv{left:-14px}.side.nx{right:-14px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.dot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer;transition:background .2s,width .2s}
+.dot.on{background:var(--gold);width:26px;border-radius:6px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.credit{margin:0;font-size:12px;color:var(--mute)}
+/* full-size viewer */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(6,14,26,.96);display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px 64px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:6px}
+.lb .c{margin-top:12px;text-align:center}.lb .c b{font:400 22px/1.2 'DM Serif Display',Georgia,serif;display:block}.lb .c span{color:var(--mute);font-size:14px}
+.ctl{position:absolute;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:rgba(10,22,40,.8);color:#fff;font-size:18px;cursor:pointer}
+.ctl:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.x{top:14px;right:14px}.lp{left:10px;top:50%;transform:translateY(-50%)}.ln{right:10px;top:50%;transform:translateY(-50%)}
+@media (max-width:1300px){.side.pv{left:8px}.side.nx{right:8px}}
+@media (max-width:700px){
+  .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:108px;gap:8px}
+  .tile{grid-column:auto!important;grid-row:auto!important}
+  .tile.hero{grid-column:span 2!important;grid-row:span 2!important}
+  .tile.mwide{grid-column:span 2!important}
+  .cap{opacity:1;padding:22px 8px 6px}.cap b{font-size:14px}.cap span{display:none}.tile.hero .cap b{font-size:19px}
+  .side{width:40px;height:40px;font-size:16px}
+  .pager .pbtn{display:none}
+  .lb{padding:16px 8px}.lp,.ln{top:auto;bottom:14px;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.tile img,.cap,.mosaic{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><p class="eye">THE YEAR IN PHOTOS</p><h1>2026 in <em>pictures</em></h1><p class="gintro">The year in pictures. Tap any photo to see it up close.</p></div>
+    <div class="pager">
+      <button class="pbtn" id="tp" type="button" aria-label="Previous set of photos">←</button>
+      <span id="pg" aria-live="polite"></span>
+      <button class="pbtn" id="tn" type="button" aria-label="Next set of photos">→</button>
+    </div>
+  </div>
+  <div class="wallw">
+    <div class="mosaic" id="mosaic"></div>
+    <button class="side pv" id="sp" type="button" aria-label="Previous set of photos">←</button>
+    <button class="side nx" id="sn" type="button" aria-label="Next set of photos">→</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="foot"><p class="credit" id="credit"></p></div>
+</div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <button class="ctl x" id="lx" type="button" aria-label="Close">✕</button>
+  <button class="ctl lp" id="lp" type="button" aria-label="Previous photo">←</button>
+  <img id="li" alt="">
+  <div class="c"><b id="lc"></b><span id="lw"></span></div>
+  <button class="ctl ln" id="ln" type="button" aria-label="Next photo">→</button>
+</div>
+
+<script>
+/* ===================== EDIT YOUR PHOTOS HERE =====================
+   Put photo files in the "images" folder, then list them below.
+   Photos fill the walls in order (about 11 per wall). The first photo
+   of each wall is the big one: right now that's photos 1, 12, 23, 34, 45.
+   where: leave as "" if you don't want a place shown.
+   focus: [left %, top %] = where his face is in the photo, so the crop keeps it in view.
+   caption: what's happening.  where: place and month.
+   alt: one sentence describing the photo for screen readers.
+================================================================== */
+var CREDIT = "Photos by Sameen Jahangir";
+var PHOTOS = [
+  { file: "images/cotj-dustland.jpg", caption: "Congressman on the Job: Dustland Bar", where: "Las Vegas · March", alt: "Congressman Horsford working a shift: Dustland Bar", focus: [80, 25] },
+  { file: "images/ways-and-means-hearing.jpg", caption: "Questioning witnesses on Ways and Means", where: "Washington, D.C.", alt: "Congressman Horsford speaking at his seat during a Ways and Means hearing", focus: [75, 35] },
+  { file: "images/stability-of-citizenship.jpg", caption: "Rallying for the stability of citizenship", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford at a podium reading Stability of Citizenship, with the Capitol dome behind him", focus: [60, 30] },
+  { file: "images/hawthorne-army-depot.jpg", caption: "Hawthorne Army Depot visit", where: "Hawthorne Army Depot · August", alt: "Congressman Horsford at the hawthorne Army Depot visit", focus: [58, 72] },
+  { file: "images/labor-caucus-press-conference.jpg", caption: "Congressional Labor Caucus press conference", where: "Washington, D.C.", alt: "Congressman Horsford speaking at a Congressional Labor Caucus podium surrounded by colleagues", focus: [55, 40] },
+  { file: "images/creators-caucus.jpg", caption: "Congressional Creators Caucus", where: "Washington, D.C.", alt: "Congressman Horsford speaking at a Congressional Creators Caucus event", focus: [55, 40] },
+  { file: "images/culinary-academy.jpg", caption: "Culinary Academy of Las Vegas", where: "Las Vegas", alt: "Congressman Horsford in an apron with culinary students in a teaching kitchen", focus: [10, 30] },
+  { file: "images/dc-blockchain-summit.jpg", caption: "DC Blockchain Summit", where: "Washington, D.C.", alt: "Congressman Horsford speaking on stage at the DC Blockchain Summit", focus: [55, 40] },
+  { file: "images/cotj-gritz-cafe.jpg", caption: "Congressman on the Job: Gritz Cafe", where: "Historic Westside, Las Vegas · April", alt: "Congressman Horsford working a shift: Gritz Cafe", focus: [65, 25] },
+  { file: "images/monks-walk-2.jpg", caption: "Welcoming the monks’ peace walk", where: "Washington, D.C.", alt: "Congressman Horsford holding a flower garland as Buddhist monks arrive", focus: [85, 22] },
+  { file: "images/healthcare-is-human-2.jpg", caption: "Healthcare Is Human", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford with advocates at a Healthcare Is Human event near the Capitol", focus: [35, 30] },
+  { file: "images/hbcu-students-capitol.jpg", caption: "HBCU students’ tour to the Hill", where: "U.S. Capitol, Washington, D.C. · March", alt: "Congressman Horsford at the hBCU students’ tour to the Hill", focus: [50, 65] },
+  { file: "images/cotj-tsp-baking.jpg", caption: "Congressman on the Job: TSP Baking Company", where: "Las Vegas · April", alt: "Congressman Horsford working a shift: TSP Baking Company", focus: [45, 12] },
+  { file: "images/esmeralda-commissioners.jpg", caption: "Community conversation with Esmeralda County Commissioners", where: "Goldfield · August", alt: "Congressman Horsford at the community conversation with Esmeralda County Commissioners", focus: [65, 40] },
+  { file: "images/cotj-fire-station-52.jpg", caption: "Congressman on the Job: Fire Station 52", where: "North Las Vegas · April", alt: "Congressman Horsford working a shift: Fire Station 52", focus: [40, 25] },
+  { file: "images/culinary-health-center.jpg", caption: "Culinary Health Center tour", where: "North Las Vegas · October", alt: "Congressman Horsford at the culinary Health Center tour", focus: [60, 30] },
+  { file: "images/ama-speech.jpg", caption: "Speaking to the American Medical Association", where: "", alt: "Congressman Horsford speaking at an American Medical Association podium", focus: [45, 40] },
+  { file: "images/cwa-panel.jpg", caption: "Panel with the Communications Workers of America", where: "", alt: "Congressman Horsford speaking on a CWA panel", focus: [55, 40] },
+  { file: "images/vegas-chamber-luncheon.jpg", caption: "Vegas Chamber Congressional Transportation Luncheon", where: "Las Vegas", alt: "Congressman Horsford speaking at the Vegas Chamber transportation luncheon", focus: [55, 35] },
+  { file: "images/cotj-black-cow.jpg", caption: "Congressman on the Job: Black Cow Coffee House", where: "Pahrump · August", alt: "Congressman Horsford working a shift: Black Cow Coffee House", focus: [25, 35] },
+  { file: "images/monks-walk-1.jpg", caption: "Welcoming the monks’ peace walk", where: "Washington, D.C.", alt: "Congressman Horsford greeting Buddhist monks in a crowd holding flowers", focus: [52, 35] },
+  { file: "images/civil-rights-roundtable-clyburn.jpg", caption: "Civil rights roundtable", where: "North Las Vegas · June", alt: "Congressman Horsford at the civil rights roundtable", focus: [30, 35] },
+  { file: "images/culinary-tax-event.jpg", caption: "Tax event with the Culinary and Bartenders Unions", where: "Las Vegas · February", alt: "Congressman Horsford at the tax event with the Culinary and Bartenders Unions", focus: [55, 45] },
+  { file: "images/cotj-marios.jpg", caption: "Congressman on the Job: Mario’s Westside Market", where: "Historic Westside, Las Vegas · March", alt: "Congressman Horsford working a shift: Mario’s Westside Market", focus: [85, 35] },
+  { file: "images/historic-westside-center.jpg", caption: "Historic Westside Education and Training Center", where: "Historic Westside, Las Vegas", alt: "Congressman Horsford with a large group in front of a colorful mural", focus: [55, 35] },
+  { file: "images/labor-roundtable-sag-aftra.jpg", caption: "Labor roundtable with SAG-AFTRA", where: "Washington, D.C.", alt: "Congressman Horsford speaking at a roundtable as co-chair", focus: [55, 30] },
+  { file: "images/arts-district-tour.jpg", caption: "Arts District small business walking tour", where: "Las Vegas Arts District · January", alt: "Congressman Horsford at the arts District small business walking tour", focus: [30, 20] },
+  { file: "images/desert-view-hospital.jpg", caption: "Desert View Hospital visit", where: "Desert View Hospital, Pahrump · August", alt: "Congressman Horsford at the desert View Hospital visit", focus: [35, 35] },
+  { file: "images/capitol-advocates.jpg", caption: "With advocates at the Capitol", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford with a group outside the Capitol", focus: [35, 30] },
+  { file: "images/students-capitol-steps.jpg", caption: "Students on the Capitol steps", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford addressing a large group of students on the Capitol steps", focus: [50, 65] },
+  { file: "images/coffee-with-the-congressman.jpg", caption: "Coffee with the Congressman", where: "Pahrump · August", alt: "Congressman Horsford at the coffee with the Congressman", focus: [65, 25] },
+  { file: "images/mineral-county.jpg", caption: "Community conversation with Mineral County Commissioners", where: "Hawthorne · August", alt: "Congressman Horsford at the community conversation with Mineral County Commissioners", focus: [75, 35] },
+  { file: "images/pay-tsa-press-conference.jpg", caption: "Pay TSA, Rein in ICE press conference", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford standing with House colleagues on the Capitol steps at a press conference", focus: [65, 38] },
+  { file: "images/healthcare-is-human-1.jpg", caption: "Healthcare Is Human", where: "U.S. Capitol, Washington, D.C.", alt: "Congressman Horsford with an advocate wearing a Healthcare Is Human shirt near the Capitol", focus: [40, 30] },
+  { file: "images/cotj-three-square.jpg", caption: "Congressman on the Job: Three Square", where: "Las Vegas · March", alt: "Congressman Horsford working a shift: Three Square", focus: [45, 20] },
+  { file: "images/students-ways-and-means-room.jpg", caption: "Students visit the Ways and Means hearing room", where: "Washington, D.C.", alt: "Congressman Horsford with a group of students in the Ways and Means hearing room", focus: [65, 40] },
+  { file: "images/prediction-markets.jpg", caption: "Prediction markets and Nevada’s gaming economy", where: "Las Vegas · August", alt: "Congressman Horsford at the prediction markets and Nevada’s gaming economy", focus: [70, 40] },
+  { file: "images/labor-day-press-conference.jpg", caption: "Labor Day press conference", where: "Las Vegas · September", alt: "Congressman Horsford at the labor Day press conference", focus: [55, 35] },
+  { file: "images/detention-center-oversight.jpg", caption: "Oversight visit to the Nevada Southern Detention Center", where: "Pahrump · February", alt: "Congressman Horsford at the oversight visit to the Nevada Southern Detention Center", focus: [50, 40] },
+  { file: "images/amargosa-roundtable.jpg", caption: "Roundtable with Amargosa River and Ash Meadows stakeholders", where: "Amargosa Valley · August", alt: "Congressman Horsford at the roundtable with Amargosa River and Ash Meadows stakeholders", focus: [50, 30] },
+  { file: "images/hbcu-roundtable.jpg", caption: "HBCU roundtable", where: "Las Vegas · June", alt: "Congressman Horsford at the hBCU roundtable", focus: [42, 18] },
+  { file: "images/water-infrastructure-briefing.jpg", caption: "Briefing on water infrastructure repairs", where: "", alt: "Congressman Horsford listening to a briefing in front of a screen showing pipeline repair work", focus: [78, 45] },
+  { file: "images/alc-panel.jpg", caption: "Panel at the CBC Foundation’s Annual Legislative Conference", where: "Washington, D.C.", alt: "Congressman Horsford on a panel at the Annual Legislative Conference", focus: [25, 55] },
+  { file: "images/immigration-roundtable.jpg", caption: "Immigration enforcement roundtable", where: "Las Vegas · August", alt: "Congressman Horsford at the immigration enforcement roundtable", focus: [50, 45] },
+  { file: "images/cotj-my-garage-kitchen.jpg", caption: "Congressman on the Job: My Garage Kitchen", where: "North Las Vegas · May", alt: "Congressman Horsford working a shift: My Garage Kitchen", focus: [45, 28] },
+  { file: "images/mesquite-specialty-clinic.jpg", caption: "Mesquite Specialty Clinic", where: "Mesquite", alt: "Congressman Horsford with staff at the front desk of the Mesquite Specialty Clinic", focus: [67, 42] },
+  { file: "images/nevada-partners-students.jpg", caption: "Students at Nevada Partners", where: "North Las Vegas", alt: "Congressman Horsford with students in an esports and technology lab", focus: [55, 35] },
+  { file: "images/cotj-republic-services.jpg", caption: "Congressman on the Job: Republic Services", where: "North Las Vegas · April", alt: "Congressman Horsford working a shift: Republic Services", focus: [55, 55] },
+  { file: "images/cbcf-tech-brain-trust.jpg", caption: "CBCF Tech Brain Trust Las Vegas Summit", where: "Historic Westside, Las Vegas · January", alt: "Congressman Horsford at the cBCF Tech Brain Trust Las Vegas Summit", focus: [50, 45] },
+  { file: "images/mesquite-roundtable.jpg", caption: "Mesquite technology and workforce roundtable", where: "Mesquite · February", alt: "Congressman Horsford at the mesquite technology and workforce roundtable", focus: [50, 40] },
+  { file: "images/pioche-housing.jpg", caption: "Pioche affordable housing grand opening", where: "Pioche · May", alt: "Congressman Horsford at the pioche affordable housing grand opening", focus: [45, 35] },
+  { file: "images/cost-of-care-roundtable.jpg", caption: "Cost of care roundtable", where: "Historic Westside, Las Vegas · July", alt: "Congressman Horsford at the cost of care roundtable", focus: [40, 35] },
+  { file: "images/tps-roundtable.jpg", caption: "TPS roundtable conversation", where: "Las Vegas · August", alt: "Congressman Horsford at the tPS roundtable conversation", focus: [60, 40] },
+  { file: "images/veterans-housing-roundtable.jpg", caption: "Veterans housing roundtable", where: "North Las Vegas · October", alt: "Congressman Horsford at the veterans housing roundtable", focus: [45, 50] }
+];
+/* =================== END OF EDITABLE SECTION =================== */
+</script>
+<script>
+{
+  /* Wall layouts on a 6-column x 5-row grid: [column, width, row, height]. First tile = big photo. */
+  var LAYOUTS = {
+    12: [[1,3,1,3],[4,1,1,2],[5,1,1,1],[6,1,1,1],[5,2,2,2],[4,1,3,2],[1,2,4,1],[3,1,4,1],[5,2,4,2],[1,1,5,1],[2,2,5,1],[4,1,5,1]],
+    10: [[4,3,1,3],[1,2,1,2],[3,1,1,2],[1,2,3,1],[3,1,3,1],[1,2,4,2],[3,1,4,2],[4,2,4,1],[6,1,4,2],[4,2,5,1]],
+    11: [[1,3,1,3],[4,1,1,1],[5,2,1,2],[4,1,2,1],[4,2,3,1],[6,1,3,1],[1,2,4,1],[3,1,4,2],[4,2,4,2],[6,1,4,2],[1,2,5,1]],
+    9:  [[1,3,1,3],[4,2,1,2],[6,1,1,2],[4,2,3,1],[6,1,3,1],[1,2,4,2],[3,2,4,1],[5,2,4,2],[3,2,5,1]],
+    8:  [[1,3,1,3],[4,3,1,2],[4,1,3,1],[5,1,3,1],[6,1,3,1],[1,2,4,2],[3,2,4,2],[5,2,4,2]]
+  };
+  var N = PHOTOS.length, PHONE_PAGE = 7, mq = matchMedia('(max-width:700px)');
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  function buildPages() {
+    var pages = [], i = 0, k = 0;
+    if (mq.matches) { while (i < N) { pages.push({ start: i, n: Math.min(PHONE_PAGE, N - i) }); i += PHONE_PAGE; } return pages; }
+    /* split the photos into walls of 8 to 12, as evenly as possible */
+    var count = Math.max(1, Math.ceil(N / 12)), base = Math.floor(N / count), extra = N % count;
+    for (k = 0; k < count; k++) { var size = base + (k < extra ? 1 : 0); pages.push({ start: i, n: size }); i += size; }
+    return pages;
+  }
+  var pages = buildPages(), page = 0, mo = $('mosaic'), dots = $('dots');
+
+  /* keep each photo's focus point (focus: [left %, top %]) in the middle of its tile */
+  function fit(im) {
+    if (!im.naturalWidth) return;
+    var f = im.dataset.f.split(',').map(Number), cw = im.clientWidth, ch = im.clientHeight;
+    var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    var x = Math.min(0, Math.max(cw - dw, cw / 2 - f[0] / 100 * dw)), y = Math.min(0, Math.max(ch - dh, ch / 2 - f[1] / 100 * dh));
+    im.style.objectPosition = Math.round(x) + 'px ' + Math.round(y) + 'px';
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { mo.querySelectorAll('img').forEach(fit); }, 100); });
+  function render() {
+    var pg = pages[page], lay = LAYOUTS[pg.n];
+    mo.innerHTML = '';
+    for (var j = 0; j < pg.n; j++) {
+      var idx = pg.start + j, p = PHOTOS[idx];
+      var b = el('button', 'tile' + (j === 0 ? ' hero' : '')); b.type = 'button';
+      if (lay) { var a = lay[j], col = page % 2 ? 8 - a[0] - a[1] : a[0]; /* every other wall is mirrored */
+        b.style.gridColumn = col + ' / span ' + a[1]; b.style.gridRow = a[2] + ' / span ' + a[3]; }
+      else { b.style.gridColumn = 'span 2'; b.style.gridRow = 'span 2'; }
+      if (mq.matches && j === pg.n - 1 && (pg.n - 1) % 2 === 1) b.classList.add('mwide');
+      var im = el('img'); im.alt = ''; im.dataset.f = (p.focus || [50, 30]).join(',');
+      im.onload = function () { fit(this); }; im.src = p.file; b.appendChild(im);
+      var c = el('div', 'cap'); c.appendChild(el('b', '', p.caption)); if (p.where) c.appendChild(el('span', '', p.where)); b.appendChild(c);
+      b.setAttribute('aria-label', 'Open photo ' + (idx + 1) + ': ' + (p.alt || p.caption));
+      (function (i2) { b.addEventListener('click', function () { openLb(i2); }); })(idx);
+      mo.appendChild(b);
+    }
+    $('pg').innerHTML = 'Photos <b>' + (pg.start + 1) + '–' + (pg.start + pg.n) + '</b> of ' + N;
+    dots.innerHTML = '';
+    pages.forEach(function (_, d) {
+      var dt = el('button', 'dot' + (d === page ? ' on' : '')); dt.type = 'button';
+      dt.setAttribute('aria-label', 'Photo set ' + (d + 1) + ' of ' + pages.length);
+      if (d === page) dt.setAttribute('aria-current', 'true');
+      dt.addEventListener('click', function () { go(d); }); dots.appendChild(dt);
+    });
+    var one = pages.length < 2;
+    ['sp', 'sn', 'tp', 'tn'].forEach(function (id) { $(id).style.display = one ? 'none' : ''; });
+    dots.style.display = one ? 'none' : '';
+    /* preload the next wall */
+    var nx = pages[(page + 1) % pages.length];
+    for (var q = nx.start; q < nx.start + nx.n; q++) { var pre = new Image(); pre.src = PHOTOS[q].file; }
+  }
+  var busy = false;
+  function go(d, dir) {
+    if (busy || d === page) return;
+    var target = (d + pages.length) % pages.length; dir = dir || (target > page ? 1 : -1);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { page = target; render(); return; }
+    busy = true; mo.style.setProperty('--dx', (-30 * dir) + 'px'); mo.classList.add('out');
+    setTimeout(function () {
+      page = target; render(); mo.style.setProperty('--dx', (30 * dir) + 'px');
+      requestAnimationFrame(function () { mo.style.transition = 'none'; requestAnimationFrame(function () {
+        mo.style.transition = ''; mo.classList.remove('out'); busy = false; }); });
+    }, 230);
+  }
+  function next() { go(page + 1, 1); } function prev() { go(page - 1, -1); }
+  $('sn').addEventListener('click', next); $('tn').addEventListener('click', next);
+  $('sp').addEventListener('click', prev); $('tp').addEventListener('click', prev);
+  var x0 = null;
+  mo.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  mo.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) (dx < 0 ? next : prev)(); x0 = null; });
+  mq.addEventListener('change', function () { var first = pages[page].start; pages = buildPages();
+    page = 0; pages.forEach(function (p, i) { if (first >= p.start && first < p.start + p.n) page = i; }); render(); });
+  var cr = $('credit'); if (typeof CREDIT !== 'undefined' && CREDIT) cr.textContent = CREDIT; else cr.remove();
+
+  var lb = $('lb'), cur = 0, back = null;
+  function openLb(i) {
+    cur = (i + N) % N; var p = PHOTOS[cur];
+    $('li').src = p.file; $('li').alt = p.alt || p.caption;
+    $('lc').textContent = p.caption; $('lw').textContent = (p.where ? p.where + '  ·  ' : '') + (cur + 1) + ' of ' + N;
+    if (!lb.classList.contains('on')) { back = document.activeElement; lb.classList.add('on'); $('lx').focus(); }
+  }
+  function closeLb() { lb.classList.remove('on'); if (back) back.focus(); }
+  $('lx').addEventListener('click', closeLb);
+  $('lp').addEventListener('click', function () { openLb(cur - 1); });
+  $('ln').addEventListener('click', function () { openLb(cur + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) openLb(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+  document.addEventListener('keydown', function (e) {
+    if (lb.classList.contains('on')) { if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowRight') openLb(cur + 1); if (e.key === 'ArrowLeft') openLb(cur - 1); return; }
+    if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev();
+  });
+  render();
+}
+</script>
+</body>
+</html>
