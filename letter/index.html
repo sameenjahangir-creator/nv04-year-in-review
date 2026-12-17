@@ -25,7 +25,8 @@ h1 em{color:var(--goldt)}
 .card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:0;display:flex}
 .scroll{flex:1;overflow-y:auto;padding:30px 36px 24px;scrollbar-width:thin;scrollbar-color:#CDBFA6 transparent}
 .scroll:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.lt .from{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--mute)}
+.lt .lh{margin:0;font:400 30px/1.15 'DM Serif Display',Georgia,serif;color:var(--navy)}
+.lt .lsub{margin:8px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--mute);font-style:italic;max-width:64ch}
 .lt p{margin:0 0 16px;color:var(--body);max-width:64ch}
 .lt p.open{font:400 24px/1.3 'DM Serif Display',Georgia,serif;color:var(--navy)}
 .sig{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
@@ -47,6 +48,7 @@ h1 em{color:var(--goldt)}
   .cap{display:none}
   .scroll{padding:22px 20px 18px}
   .lt p.open{font-size:20px}
+  .lt .lh{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){.more{transition:none}}
 </style>
@@ -66,7 +68,8 @@ h1 em{color:var(--goldt)}
     <div class="card">
       <div class="scroll" id="scroll" tabindex="0" aria-label="Letter from Congressman Horsford">
         <div class="lt">
-          <p class="from">A LETTER FROM CONGRESSMAN STEVEN HORSFORD</p>
+          <h2 class="lh" id="lh"></h2>
+          <p class="lsub" id="lsub"></p>
           <div id="text"></div>
           <div class="sig">
             <p>Sincerely,</p>
@@ -97,6 +100,8 @@ var DESCRIPTION = "In 2026, Congressman Steven Horsford and his team answered mo
 var PHOTO = "images/students-capitol.jpg";
 var PHOTO_ALT = "Congressman Horsford smiling among a large group of students outside the U.S. Capitol";
 var CAPTION = "";
+var LETTER_TITLE = "To the People of Nevada’s 4th District";
+var LETTER_SUBTITLE = "Before we look back at the numbers, the bills and the moments, the Congressman shares what this year meant to him and to the communities he serves.";
 var PARAGRAPHS = [
   "Dear Neighbor,",
   "As this year comes to a close, I want to start with a simple thank you. Thank you for showing up for your communities. Thank you for sharing your stories and experiences with me. And thank you for trusting me to be your representative.",
@@ -106,7 +111,7 @@ var PARAGRAPHS = [
   "You wrote to my office 88,251 times and called 2,461 times, and my team answered with action. We fixed a Medicare coverage problem, so a neighbor could keep seeing their doctors. We got a constituent’s stalled Social Security benefits back on track, so he could pay rent and buy food. We secured an urgent passport appointment for a family that couldn’t wait.",
   "Your concerns and day-to-day struggles shaped my work in Congress. When rent and home prices put housing out of reach, I made sure the 21st Century ROAD to Housing Act would stop Wall Street investors from buying up our neighborhoods and expand benefits for veterans who served our country. Hospitality workers wanted relief that lasts, so we wrote the TIP Improvement Act together so families could stretch their paychecks a little further.",
   "And I never let partisanship get in the way of delivering for Nevadans. When online prediction markets started to threaten Nevada’s economy, I worked across the aisle and called my friend, Rep. Mark Amodei in Reno, to help me protect state and tribal rights. When the tax law changed, forcing people to pay income taxes on gambling losses, I again reached across the aisle and found bipartisanship on a commonsense issue, and wrote my FULL HOUSE Act to restore fair taxation.",
-  "I made sure the federal government understood the needs of Nevadans and our communities. My team brought home $9.8 million for 17 community projects, helped Nevada organizations win more than $487 million in federal grants, and opened 1,391 cases to help neighbors get answers from Social Security, the VA and other federal agencies.",
+  "I made sure the federal government understood the needs of Nevadans and our communities. My team brought home $37.8 million for 18 community projects, helped Nevada organizations win more than $487 million in federal grants, and opened 1,391 cases to help neighbors get answers from Social Security, the VA and other federal agencies.",
   "I know this year has been hard on Nevada families. On average, families in my district are paying about $4,300 more for basic living expenses, with groceries alone running more than $1,000 a month. Illegal tariffs drove prices up even further. And with the enhanced Affordable Care Act tax credits gone, 20,000 people in my district are paying more for health insurance. Many of you are putting in long hours and still can’t get ahead. But we’re not done fighting.",
   "The road ahead looks different. In the new Congress, I’ll serve as Co-Chair of the Steering and Policy Committee, which helps set the agenda the House will take up. I’ll use that seat to push for what you’ve told me matters most. In the first 100 days, I’ll fight to restore the Affordable Care Act tax credits that expired, so the 20,000 people in our district now paying more for health insurance get relief. I’ll keep working to lower everyday costs, from rent to groceries, and to get the FULL HOUSE Act signed into law.",
   "Inside this report, you’ll find the road we traveled together this year, stop by stop, across Nevada’s Fourth Congressional District. Every stop on the map is a real conversation with real Nevadans. Please keep reaching out and telling me what’s on your mind, because what you tell me will set the route for 2027. My door is always open.",
@@ -121,6 +126,8 @@ var DRAFT = false;
   var h = document.getElementById('title');
   TITLE.split('*').forEach(function (part, i) { var n = i % 2 ? document.createElement('em') : document.createTextNode(part); if (i % 2) n.textContent = part; h.appendChild(n); });
   document.getElementById('desc').textContent = DESCRIPTION;
+  document.getElementById('lh').textContent = LETTER_TITLE;
+  document.getElementById('lsub').textContent = LETTER_SUBTITLE;
   var im = document.getElementById('photoimg'); im.src = PHOTO; im.alt = PHOTO_ALT;
   var cap = document.getElementById('cap'); if (CAPTION) cap.textContent = CAPTION; else cap.remove();
   var text = document.getElementById('text');
