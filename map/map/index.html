@@ -708,7 +708,22 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
 .key li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
 .key .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px}
 .key b{color:#fff;font-weight:600}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 13px Inter,sans-serif;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 12px Inter,sans-serif;cursor:pointer}
+.homebtn{display:grid!important;place-items:center;width:30px;height:30px;background:#fff;color:#0A1628;cursor:pointer}
+.topicbar{display:flex;align-items:center;gap:10px;padding:0 22px 12px}
+.topicbar label{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
+.sel{position:relative;flex:1;display:flex;align-items:center}
+.sel select{width:100%;appearance:none;-webkit-appearance:none;min-height:42px;padding:8px 36px 8px 34px;border-radius:999px;border:1.5px solid var(--gold);background:var(--navy2);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.sel::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sel option{background:#13263F;color:#fff}
+.sdot{position:absolute;left:14px;width:12px;height:12px;border-radius:50%;pointer-events:none}
+.tl{display:grid!important;grid-template-columns:1fr 1fr;gap:5px 10px!important;margin-bottom:10px!important}
+.tl li{align-items:center!important;font-size:12.5px}
+.tl .dot{margin-top:0!important}
+.chips{gap:6px!important}
+.key .gl{flex:none;display:grid;place-items:center;margin-top:1px}
+.keynote{margin:8px 0 0}
 .chip[aria-pressed=true]{background:var(--navy2);border-color:var(--gold);color:#fff}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .tour{display:flex;align-items:center;gap:8px;padding:0 22px 16px}
@@ -738,6 +753,7 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
 .where{font-size:13px;color:#5B6B80;margin:8px 0 2px}
 .pop h2{margin:0;font:400 23px/1.15 'DM Serif Display',Georgia,serif}
 .pop p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3B4A5E}
+.with{margin:-2px 0 8px;font-size:13px;font-style:italic;color:#5B6B80}
 .stat{margin-top:10px;padding:8px 10px;border-radius:6px;background:#FFF4E0;font-weight:600;font-size:14px}
 .pop a{display:inline-block;margin-top:10px;font-weight:600;font-size:14px;color:#9A5B0B}
 .ph{margin-top:10px;font-size:12px;color:#A3361E;font-weight:600}
@@ -759,10 +775,10 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
   <aside class="panel" aria-label="Map stops">
     <div class="head">
       <h1>2026 across <em>NV-04</em></h1>
-      <p>From the Las Vegas Valley to our rural towns, the work happened all across the district. Every pin marks a place where we showed up in 2026. Tap one to learn more, or take the tour. The gold line outlines Nevada’s 4th District.</p>
+      <p>From the Las Vegas Valley to our rural towns, the work happened all across the district. Every pin marks a place where we showed up in 2026. Tap one to learn more, pick a topic below, or take the tour. The gold line outlines Nevada’s 4th District.</p>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by type"></div>
-    <details class="key"><summary>What the colors mean</summary><ul id="keylist"></ul></details>
+    <div class="topicbar"><label for="topic">Topic</label><div class="sel"><span class="sdot" id="sdot"></span><select id="topic"></select></div></div>
+    <details class="key"><summary>What the colors and symbols mean</summary><ul id="topiclist" class="tl"></ul><ul id="keylist"></ul></details>
     <div class="tour">
       <button class="btn" id="prev" type="button" aria-label="Previous stop">←</button>
       <button class="btn main" id="tourBtn" type="button">Take the tour</button>
@@ -782,15 +798,34 @@ html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px
    Set placeholder: false once a stop has real 2026 content.
 ================================================================== */
 var TYPES = {
-  "Casework":     "#F2A93B",
   "Funding":      "#5FD3B3",
   "Veterans & military": "#F08A6C",
   "On the Job": "#FF9EC4",
   "Events": "#8EC5FF"
 };
+/* Pin color = the topic. Funding projects are grouped as "Community Funding". */
+var TOPICS = {
+  "Community Funding": "#5FD3B3",
+  "Small Businesses": "#FF9EC4",
+  "Affordability": "#F2A93B",
+  "Tech": "#8EC5FF",
+  "Military & Veterans": "#F08A6C",
+  "Civil Rights": "#C9A2FF",
+  "Healthcare": "#7EE0E8",
+  "Immigration": "#FFD86B",
+  "Transportation & Infrastructure": "#A8B4C4",
+  "Labor": "#FF7A7A",
+  "Housing": "#B7E07A",
+  "Education": "#6FA8FF",
+  "Gaming & Tourism": "#E98CF0",
+  "Natural Resources": "#5FBF8A",
+  "Tribal Nations": "#E8B98A",
+  "Constituent Services": "#9FD9C4",
+  "Nonprofits": "#D9D2C5"
+};
+function cat(s) { return s.type === 'Funding' ? 'Community Funding' : (s.topic || 'Other'); }
 /* What each pin color means (shown under the filter buttons). */
 var KEY = {
-  "Casework": "Where our team helped Nevadans cut through red tape with federal agencies.",
   "Funding": "Community projects the Congressman secured federal funding for.",
   "Veterans & military": "Where we stood with Nevada’s servicemembers, veterans and military families.",
   "On the Job": "Congressman on the Job: a day working alongside Nevadans. Tap to watch.",
@@ -798,6 +833,12 @@ var KEY = {
 };
 
 var STOPS = [
+  { type: "Funding", lat: 36.5822, lng: -115.6711,
+    place: "Creech Air Force Base, Indian Springs", date: "FY2027",
+    title: "Mission Support Facility at Creech AFB",
+    text: "Construct a permanent, consolidated Mission Support Facility at Creech Air Force Base to house critical support services for Airmen and their families, along with base-wide conference and classroom space.",
+    stat: "$28,000,000 for Creech Air Force Base (U.S. Air Force)", photo: "", link: "", linkText: "",
+    placeholder: false },
   { type: "Funding", lat: 38.0671, lng: -117.2301,
     place: "Rural Nevada (statewide)", date: "FY2027",
     title: "Mobile STEM Units for Rural Nevada",
@@ -902,249 +943,249 @@ var STOPS = [
     placeholder: false },
   { type: "Events", lat: 36.183, lng: -115.162,
     place: "Historic Westside, Las Vegas", date: "January", topic: "Tech",
-    title: "CBCF Tech Brain Trust",
-    text: "",
-    stat: "With Rep. Emanuel Cleaver (MO-05)", photo: "", link: "", linkText: "",
+    title: "CBCF Tech Brain Trust Las Vegas Summit", guests: "Rep. Emanuel Cleaver (MO-05)",
+    text: "I brought together policymakers, industry leaders, and community voices to take on the future of technology, AI, workforce development, and entrepreneurship. Technology moves fast and our policies must move with innovation. This summit was about making sure Nevadans are prepared for what’s next.",
+    stat: "", photo: "images/cbcf-tech-brain-trust.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.159, lng: -115.153,
     place: "Las Vegas Arts District", date: "January", topic: "Small Businesses",
-    title: "Arts District small business walking tour",
-    text: "",
-    stat: "With local small business owners", photo: "", link: "", linkText: "",
+    title: "Arts District Small Business Walking Tour", guests: "",
+    text: "I walked through the Arts District to meet small business owners who keep our community vibrant and feel the effects of federal policy through rising rents, higher costs, and economic uncertainty.",
+    stat: "", photo: "images/arts-district-tour.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.2129, lng: -115.9688,
     place: "Pahrump", date: "February", topic: "Immigration",
-    title: "Oversight visit to the Nevada Southern Detention Center",
-    text: "",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Oversight Visit to the Nevada Southern Detention Center", guests: "",
+    text: "I conducted an oversight visit to the Pahrump detention center to see firsthand the conditions inside and understand what exactly is happening in this facility. Detention does not erase people’s rights, and federal authority does not excuse abuse, secrecy, or misconduct.",
+    stat: "", photo: "images/detention-center-oversight.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.143, lng: -115.225,
     place: "Las Vegas", date: "February", topic: "Labor",
-    title: "Tax event with the Culinary and Bartenders Unions",
-    text: "I met with shop stewards to explain temporary tax provisions for tipped workers and how my TIP Improvement Act would provide comprehensive, permanent relief.",
-    stat: "With Ted Pappageorge and Assemblywoman Linda Hunt", photo: "", link: "", linkText: "",
+    title: "Tax Event with the Culinary and Bartenders Unions", guests: "Ted Pappageorge, Assemblywoman Linda Hunt",
+    text: "I met with shop stewards to explain temporary tax provisions for tipped workers and how my TIP Improvement Act would provide comprehensive permanent relief.",
+    stat: "", photo: "images/culinary-tax-event.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.8055, lng: -114.0672,
     place: "Mesquite", date: "February", topic: "Tech",
-    title: "Mesquite technology and workforce roundtable",
-    text: "",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Mesquite Technology & Workforce Roundtable", guests: "",
+    text: "I met with local government and business owners to discuss the current state of Nevada’s hospitality/tourism industry, its role in supporting local jobs and small businesses, and strategies to sustain and grow visitation in areas like Mesquite.",
+    stat: "", photo: "images/mesquite-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "On the Job", lat: 36.145, lng: -115.185,
     place: "Las Vegas", date: "March", topic: "Small Businesses",
-    title: "Congressman on the Job: Dustland Bar",
+    title: "Congressman on the Job: Dustland Bar", guests: "",
     text: "I stepped behind the bar to feel the hustle and pressure that tipped hospitality workers experience.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=bEX87F4bQuk", linkText: "Watch the episode",
+    stat: "", photo: "images/cotj-dustland.jpg", link: "https://www.youtube.com/watch?v=bEX87F4bQuk", linkText: "Watch the episode",
     placeholder: false },
   { type: "On the Job", lat: 36.1925, lng: -115.1595,
     place: "Historic Westside, Las Vegas", date: "March", topic: "Affordability",
-    title: "Congressman on the Job: Mario’s Westside Market",
+    title: "Congressman on the Job: Mario’s Westside Market", guests: "",
     text: "I visited a local grocery store to hear how rising food costs impact business owners and customers.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=5ii9-0mibvY", linkText: "Watch the episode",
+    stat: "", photo: "images/cotj-marios.jpg", link: "https://www.youtube.com/watch?v=5ii9-0mibvY", linkText: "Watch the episode",
     placeholder: false },
   { type: "On the Job", lat: 36.233, lng: -115.099,
     place: "Las Vegas", date: "March", topic: "Affordability",
-    title: "Congressman on the Job: Three Square",
+    title: "Congressman on the Job: Three Square", guests: "",
     text: "I met the Three Square Food Bank team to learn about the growing food insecurity throughout Southern Nevada.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=5I-gE-dMvB4", linkText: "Watch the episode",
+    stat: "", photo: "images/cotj-three-square.jpg", link: "https://www.youtube.com/watch?v=5I-gE-dMvB4", linkText: "Watch the episode",
     placeholder: false },
-  { type: "Events", lat: 36.17, lng: -115.14,
-    place: "Las Vegas", date: "March", topic: "Education",
-    title: "HBCU students’ tour to the Hill (32nd Street Theater)",
-    text: "",
-    stat: "", photo: "", link: "", linkText: "",
+  { type: "Events", lat: 36.2150, lng: -115.2295,
+    place: "Nehemiah Ministries Christian Church, Las Vegas", date: "March", topic: "Education",
+    title: "HBCU Students’ Tour to Capitol Hill", guests: "Pastor Kelcey West",
+    text: "Nearly 150 Nevada students stopped by the Hill on their HBCU tour where they shared their college dreams and career goals. Hearing their stories reminded me of my own path, where I came from, the people I met along the way, and the people I’ll be able to help in the future.",
+    stat: "", photo: "images/hbcu-students-capitol.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.205, lng: -115.115,
     place: "North Las Vegas", date: "April", topic: "Affordability",
-    title: "Affordability listening tour",
-    text: "",
-    stat: "With Rep. Yassamin Ansari (AZ-03)", photo: "", link: "", linkText: "",
+    title: "Affordability Listening Tour", guests: "Rep. Yassamin Ansari (AZ-03)",
+    text: "When my colleague, Rep. Ansari, started her Affordability Tour to talk to everyday people about financial constraints, I knew her first stop had to be in Nevada. We engaged directly with working people and built solutions around how Congress can deliver real results.",
+    stat: "", photo: "images/affordability-listening-tour.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.219, lng: -115.108,
     place: "College of Southern Nevada, North Las Vegas", date: "April", topic: "Tech",
-    title: "AI event at CSN",
-    text: "",
-    stat: "With Rep. Ro Khanna (CA-17), the CEO of OpenAI and CSN leadership", photo: "", link: "", linkText: "",
+    title: "AI Event at CSN", guests: "Rep. Ro Khanna (CA-17), CEO of OpenAI, CSN leadership",
+    text: "I met with leaders in education and technology to discuss the advancement of AI. Centering working people, advancing responsible policies, and strengthening workforce development pipelines is how to ensure this technology also benefits working people and local communities.",
+    stat: "", photo: "images/ai-event-csn.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "On the Job", lat: 36.22, lng: -115.135,
     place: "North Las Vegas", date: "April", topic: "Transportation & Infrastructure",
-    title: "Congressman on the Job: Fire Station 52",
+    title: "Congressman on the Job: Fire Station 52", guests: "",
     text: "I geared up with firefighters at Station 52 to get a glimpse of the training required to protect and serve our community.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=zGeLP97TrM8", linkText: "Watch the episode",
+    stat: "", photo: "images/cotj-fire-station-52.jpg", link: "https://www.youtube.com/watch?v=zGeLP97TrM8", linkText: "Watch the episode",
     placeholder: false },
   { type: "On the Job", lat: 36.205, lng: -115.135,
     place: "North Las Vegas", date: "April", topic: "Transportation & Infrastructure",
-    title: "Congressman on the Job: Republic Services",
+    title: "Congressman on the Job: Republic Services", guests: "",
     text: "I visited Republic Services and saw the fast-paced, demanding work required to support the largest recycling facility in North America.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=iHmcF3V-EE0", linkText: "Watch the episode",
+    stat: "", photo: "images/cotj-republic-services.jpg", link: "https://www.youtube.com/watch?v=iHmcF3V-EE0", linkText: "Watch the episode",
     placeholder: false },
   { type: "Events", lat: 36.178, lng: -115.168,
     place: "Historic Westside, Las Vegas", date: "April", topic: "Civil Rights",
-    title: "Civil rights convening and roundtable forum",
-    text: "I hosted a roundtable with Committee on House Administration Ranking Member Joe Morelle and local leaders to examine the real-world impact of voting legislation and barriers to access.",
-    stat: "With Ranking Member Rep. Joe Morelle (NY-25)", photo: "", link: "", linkText: "",
+    title: "Voter Protection Fireside Chat", guests: "Ranking Member Rep. Joe Morelle (NY-25)",
+    text: "I hosted a roundtable discussion with Ranking Member of the Committee on House Administration Joe Morelle and local leaders to examine the real-world impact of voting legislation and access barriers.",
+    stat: "", photo: "images/voter-protection-fireside-chat.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "On the Job", lat: 36.188, lng: -115.17,
     place: "Historic Westside, Las Vegas", date: "April", topic: "Small Businesses",
-    title: "Congressman on the Job: Gritz Cafe",
-    text: "I shadowed Trina to learn how even Nevada’s small businesses depend on a thriving tourism industry.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=UOtuid9vhpw", linkText: "Watch the episode",
+    title: "Congressman on the Job: Gritz Cafe", guests: "",
+    text: "I shadowed Trina to learn about how even Nevada’s small businesses depend on a thriving tourism industry.",
+    stat: "", photo: "images/cotj-gritz-cafe.jpg", link: "https://www.youtube.com/watch?v=UOtuid9vhpw", linkText: "Watch the episode",
     placeholder: false },
   { type: "On the Job", lat: 36.249, lng: -115.227,
     place: "Las Vegas", date: "April", topic: "Small Businesses",
-    title: "Congressman on the Job: TSP Baking Company",
-    text: "I shadowed Kari to learn how health care cuts affect her small business.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=YAx_8hG_eXk", linkText: "Watch the episode",
+    title: "Congressman on the Job: TSP Baking Company", guests: "",
+    text: "I shadowed Kari to learn about how healthcare cuts affect her small business.",
+    stat: "", photo: "images/cotj-tsp-baking.jpg", link: "https://www.youtube.com/watch?v=YAx_8hG_eXk", linkText: "Watch the episode",
     placeholder: false },
-  { type: "Casework", lat: 36.301, lng: -115.242,
-    place: "Las Vegas", date: "April", topic: "",
-    title: "Passport fair",
-    text: "",
-    stat: "With the Los Angeles Passport Agency", photo: "", link: "", linkText: "",
+  { type: "Events", lat: 36.301, lng: -115.242,
+    place: "Las Vegas", date: "April", topic: "Constituent Services",
+    title: "Passport Fair", guests: "the Los Angeles Passport Agency",
+    text: "My office hosted a two-day passport fair, where we helped over 150 constituents get their new and renewed passports.",
+    stat: "", photo: "images/passport-fair.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "On the Job", lat: 36.265, lng: -115.13,
     place: "North Las Vegas", date: "May", topic: "Small Businesses",
-    title: "Congressman on the Job: My Garage Kitchen",
-    text: "I shadowed Chef Manny to learn about the challenges small businesses face in finding resources to support their growth and success.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=uMDTxZ0nNtA", linkText: "Watch the episode",
+    title: "Congressman on the Job: My Garage Kitchen", guests: "",
+    text: "I shadowed Chef Manny to learn about the challenges small businesses have in finding resources to support their growth and success.",
+    stat: "", photo: "images/cotj-my-garage-kitchen.jpg", link: "https://www.youtube.com/watch?v=uMDTxZ0nNtA", linkText: "Watch the episode",
     placeholder: false },
   { type: "Events", lat: 37.9297, lng: -114.4522,
     place: "Pioche", date: "May", topic: "Housing",
-    title: "Pioche affordable housing grand opening",
-    text: "I celebrated the opening of the new Pioche Apartments, which replaced a blighted property with modern, energy-efficient homes for low- and moderate-income families. This was a collaboration across local, state and federal partners and a meaningful investment in rural Nevada.",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Pioche Affordable Housing Development Grand Opening", guests: "",
+    text: "I celebrated the opening of the new Pioche Apartments, which replaced a blighted property with modern, energy-efficient homes for low- and moderate-income families. This was a collaboration across local, state, and federal partners and a meaningful investment in rural Nevada.",
+    stat: "", photo: "images/pioche-housing.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Veterans & military", lat: 36.187, lng: -115.129,
-    place: "Woodlawn Cemetery, Las Vegas", date: "May", topic: "Veterans",
-    title: "Memorial Day wreath laying",
-    text: "In honor of Memorial Day, I brought House Committee on Veterans’ Affairs Ranking Member Mark Takano to the wreath laying ceremony at Woodlawn Cemetery to honor our fallen servicemembers.",
-    stat: "With Rep. Mark Takano (CA-39), Mayor Shelley Berkley, Councilwoman Shondra Summers-Armstrong, Councilwoman Nancy Brune and Commissioner William McCurdy", photo: "", link: "", linkText: "",
+    place: "Woodlawn Cemetery, Las Vegas", date: "May", topic: "Military & Veterans",
+    title: "Memorial Day Wreath Laying", guests: "Rep. Mark Takano (CA-39), CLV Mayor Shelley Berkley, Councilwoman Shondra Summers Armstrong, Councilwoman Nancy Brune, Commissioner William McCurdy",
+    text: "In honor of Memorial Day, I brought House Committee on Veterans’ Affairs Ranking Member Rep. Takano to the wreath laying ceremony at Woodlawn Cemetery to honor our fallen servicemembers.",
+    stat: "", photo: "images/memorial-day-wreath-laying.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Veterans & military", lat: 36.085, lng: -115.15,
-    place: "Las Vegas", date: "May", topic: "Veterans",
-    title: "Radiation-exposed veterans roundtable",
-    text: "Ranking Member Takano and I heard directly from veterans about their experiences with radiation and toxic exposure, and the generational impacts for servicemembers, their families and our environment.",
-    stat: "With Rep. Mark Takano (CA-39), Rep. Susie Lee (NV-03) and Rep. Dina Titus (NV-01)", photo: "", link: "", linkText: "",
+    place: "Las Vegas", date: "May", topic: "Military & Veterans",
+    title: "Radiation-Exposed Veterans Roundtable", guests: "Rep. Mark Takano (CA-39), Rep. Susie Lee (NV-03), Rep. Dina Titus (NV-01)",
+    text: "House Committee on Veterans’ Affairs Ranking Member Rep. Takano and I heard directly from veterans about their experiences with radiation and toxic exposure and the generational impacts for servicemembers, their families, and our environment.",
+    stat: "", photo: "images/radiation-veterans-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.115, lng: -115.172,
     place: "Las Vegas", date: "May", topic: "Tech",
-    title: "XRP crypto panel discussion",
-    text: "",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "XRP Crypto Panel Discussion", guests: "",
+    text: "Nevada is a proving ground for how digital assets intersect with economic opportunity, financial inclusion, and workforce development for working families, small businesses, and underserved communities. Innovation should create opportunity for everyone, not just those already ahead.",
+    stat: "", photo: "images/xrp-crypto-panel.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.198, lng: -115.125,
     place: "North Las Vegas", date: "June", topic: "Civil Rights",
-    title: "Civil rights roundtable",
-    text: "I brought Rep. Jim Clyburn to meet with local civil rights and faith leaders and discuss the most pressing issues affecting Nevada families and communities across the country.",
-    stat: "With Rep. Jim Clyburn (SC-06) and local civil rights leaders", photo: "", link: "", linkText: "",
+    title: "Civil Rights Roundtable", guests: "Rep. Jim Clyburn (SC-06), local civil rights leaders",
+    text: "I brought Rep. Clyburn to the Historic Westside to meet with local civil rights and faith leaders and discuss the most pressing issues affecting Nevada families and communities across the country.",
+    stat: "", photo: "images/civil-rights-roundtable-clyburn.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.242, lng: -115.24,
     place: "Las Vegas", date: "June", topic: "Civil Rights",
-    title: "HBCU roundtable",
-    text: "I convened local HBCU students and alumni to talk with Rep. Clyburn about the importance of civic engagement, defending voting rights and the impact young people can have in shaping policy.",
-    stat: "With Rep. Jim Clyburn (SC-06) and local HBCU students and alumni", photo: "", link: "", linkText: "",
+    title: "HBCU Roundtable", guests: "Rep. Jim Clyburn (SC-06), local HBCU students and alumni",
+    text: "I convened local HBCU students and alumni to talk to Rep. Clyburn about the importance of civic engagement, defending voting rights, and the impact young people can have in shaping and changing policy.",
+    stat: "", photo: "images/hbcu-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.176, lng: -115.156,
-    place: "Historic Westside, Las Vegas", date: "July", topic: "Health Care",
-    title: "Cost of care roundtable",
-    text: "I introduced the next House Majority Leader, Rep. Katherine Clark, to the seniors, child care providers, caregivers, health care professionals and working families who inspire me to fight for an affordable Nevada and a care system that puts people before profits.",
-    stat: "With Rep. Katherine Clark (MA-05), Assemblywoman Tanya Flanagan and CCSD Trustee Tameka Henry", photo: "", link: "", linkText: "",
+    place: "Historic Westside, Las Vegas", date: "July", topic: "Healthcare",
+    title: "Cost of Care Roundtable", guests: "Rep. Katherine Clark (MA-05), Assemblywoman Tanya Flanagan, CCSD Trustee Tameka Henry",
+    text: "I introduced the next House Majority Leader, Rep. Clark, to the seniors, childcare providers, caregivers, healthcare professionals, and working families who inspire me to fight for an affordable Nevada and a care system that puts people before profits.",
+    stat: "", photo: "images/cost-of-care-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 37.7085, lng: -117.2356,
     place: "Goldfield", date: "August", topic: "Transportation & Infrastructure",
-    title: "Community conversation with Esmeralda County Commissioners",
-    text: "I met with Esmeralda County Commissioners to discuss the unique needs of one of Nevada’s most rural and geographically isolated communities, including infrastructure, public lands, economic development and access to essential services.",
-    stat: "With the Esmeralda County Commissioners", photo: "", link: "", linkText: "",
+    title: "Community Conversation with Esmeralda County Commissioners", guests: "Esmeralda County Commissioners",
+    text: "I met with Esmeralda County Commissioners to discuss the unique needs of one of Nevada’s most rural and geographically isolated communities, including infrastructure, public lands, economic development, and access to essential services.",
+    stat: "", photo: "images/esmeralda-commissioners.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.566, lng: -116.45,
-    place: "Amargosa Valley", date: "August", topic: "Public Lands & Water",
-    title: "Roundtable with Amargosa River and Ash Meadows stakeholders",
-    text: "I met with stakeholders about the challenges facing the Amargosa River, from water conservation and groundwater management to long-term sustainability and the impacts of drought and development.",
-    stat: "", photo: "", link: "", linkText: "",
+    place: "Amargosa Valley", date: "August", topic: "Natural Resources",
+    title: "Roundtable with Amargosa River and Ash Meadows Stakeholders", guests: "",
+    text: "I met with stakeholders to discuss the challenges facing the Amargosa River. We talked about water conservation, groundwater management, long-term sustainability, as well as the impacts of drought, development, and other environmental pressures.",
+    stat: "", photo: "images/amargosa-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "On the Job", lat: 36.215, lng: -115.97,
     place: "Pahrump", date: "August", topic: "Small Businesses",
-    title: "Congressman on the Job: Black Cow Coffee House",
-    text: "I worked alongside Dennis and Q to learn how tariffs and inflation affect their small business.",
-    stat: "", photo: "", link: "https://www.youtube.com/watch?v=HyEA6ahz4HY", linkText: "Watch the episode",
+    title: "Congressman on the Job: Black Cow Coffee House", guests: "",
+    text: "I worked alongside Dennis and Q to learn about how tariffs and inflation affect their small business.",
+    stat: "", photo: "images/cotj-black-cow.jpg", link: "https://www.youtube.com/watch?v=HyEA6ahz4HY", linkText: "Watch the episode",
     placeholder: false },
   { type: "Events", lat: 36.2083, lng: -115.9839,
     place: "Pahrump", date: "August", topic: "Small Businesses",
-    title: "Coffee with the Congressman",
-    text: "I met with Nye County Commissioners, local business owners and community leaders about economic development, workforce needs, infrastructure and the long-term success of local businesses in Pahrump.",
-    stat: "With Nye County Commissioners and the Pahrump Chamber of Commerce", photo: "", link: "", linkText: "",
+    title: "Coffee with the Congressman", guests: "Nye County Commissioners, Pahrump Chamber of Commerce",
+    text: "I met with Nye County Commissioners, local business owners, and community leaders about issues affecting economic development, workforce needs, infrastructure, and the long-term success of local businesses in Pahrump.",
+    stat: "", photo: "images/coffee-with-the-congressman.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.201, lng: -115.9975,
-    place: "Desert View Hospital, Pahrump", date: "August", topic: "Health Care",
-    title: "Desert View Hospital visit",
-    text: "I met with local health care providers and leaders about limited access to prenatal, maternal and postpartum care, and discussed solutions to strengthen Medicaid and improve access to quality care in rural communities.",
-    stat: "", photo: "", link: "", linkText: "",
+    place: "Desert View Hospital, Pahrump", date: "August", topic: "Healthcare",
+    title: "Desert View Hospital Visit", guests: "",
+    text: "I met with local healthcare providers and leaders about limited access to prenatal, maternal, and postpartum care and discussed solutions to strengthen Medicaid and improve access to quality care in rural communities.",
+    stat: "", photo: "images/desert-view-hospital.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 38.0672, lng: -117.2301,
     place: "Tonopah", date: "August", topic: "Affordability",
-    title: "Tonopah town hall",
-    text: "I hosted a town hall in Tonopah where I heard directly from residents about the issues affecting their families, businesses and neighborhoods, and we talked through solutions together.",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Tonopah Town Hall", guests: "",
+    text: "I hosted a town hall in Tonopah where I heard directly from residents about issues affecting families, businesses, and neighborhoods. We answered questions, shared concerns, and discussed solutions.",
+    stat: "", photo: "images/tonopah-town-hall.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.113, lng: -115.21,
     place: "Las Vegas", date: "August", topic: "Immigration",
-    title: "Immigration enforcement roundtable",
-    text: "I hosted a roundtable where Nevada families impacted by ICE and CBP could speak directly to House Oversight and Government Reform Committee Ranking Member Robert Garcia, the lawmaker responsible for holding those agencies accountable.",
-    stat: "With Rep. Robert Garcia (CA-42), Rep. Maxwell Frost (FL-10) and Rep. Emily Randall (WA-06)", photo: "", link: "", linkText: "",
+    title: "Immigration Enforcement Roundtable", guests: "Rep. Robert Garcia (CA-42), Rep. Maxwell Frost (FL-10), Rep. Emily Randall (WA-06)",
+    text: "I hosted a roundtable discussion where Nevada families impacted by ICE and CBP could speak directly to Ranking Member of the House Oversight and Government Reform Committee Robert Garcia, the lawmaker responsible for holding those agencies accountable.",
+    stat: "", photo: "images/immigration-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.104, lng: -115.2,
     place: "Las Vegas", date: "August", topic: "Gaming & Tourism",
-    title: "Prediction markets and Nevada’s gaming economy",
-    text: "I met with casino operators, tribal leaders and industry executives about the impact prediction markets have on Nevada’s gaming economy and how to maintain a responsible regulatory framework.",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Prediction Markets and Nevada’s Gaming Economy Discussion", guests: "",
+    text: "I met with casino operators, tribal leaders, and industry executives to discuss the impact prediction markets have on Nevada’s gaming economy and how to maintain a responsible regulatory framework.",
+    stat: "", photo: "images/prediction-markets.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.123, lng: -115.089,
     place: "Las Vegas", date: "August", topic: "Immigration",
-    title: "TPS roundtable conversation",
-    text: "I met with members of Nevada’s Haitian, Ethiopian and Salvadoran communities to hear how changes to their Temporary Protected Status put their jobs, families and futures at risk. These are our neighbors, workers and friends, and I’ll continue to push for the TPS Review Act to protect Nevada families.",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "TPS Roundtable Conversation", guests: "",
+    text: "I met with members of Nevada’s Haitian, Ethiopian, and Salvadoran communities to hear how changes to their Temporary Protected Status put their jobs, families, and futures at risk. These are our neighbors, workers, and friends, and I’ll continue to push for the TPS Review Act to protect Nevada families.",
+    stat: "", photo: "images/tps-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 38.5246, lng: -118.6246,
     place: "Hawthorne", date: "August", topic: "Affordability",
-    title: "Community conversation with Mineral County Commissioners",
-    text: "I met with Mineral County Commissioners to understand local needs and identify opportunities to work together on affordability and strengthen rural communities.",
-    stat: "With the Mineral County Commissioners", photo: "", link: "", linkText: "",
+    title: "Community Conversation with Mineral County Commissioners", guests: "Mineral County Commissioners",
+    text: "I met with Mineral County Commissioners to understand local needs and challenges and identify opportunities for collaboration to address affordability challenges and strengthen rural communities.",
+    stat: "", photo: "images/mineral-county.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Veterans & military", lat: 38.54, lng: -118.637,
-    place: "Hawthorne Army Depot", date: "August", topic: "Veterans",
-    title: "Hawthorne Army Depot visit",
+    place: "Hawthorne Army Depot", date: "August", topic: "Military & Veterans",
+    title: "Hawthorne Army Depot Meeting", guests: "",
     text: "I visited Hawthorne Army Depot, one of rural Nevada’s largest employers and a critical economic driver that strengthens our rural communities and supports the country’s military readiness.",
-    stat: "", photo: "", link: "", linkText: "",
+    stat: "", photo: "images/hawthorne-army-depot.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 38.9496, lng: -118.8101,
     place: "Schurz", date: "August", topic: "Tribal Nations",
-    title: "Roundtable with the Walker River Paiute Tribal Council",
-    text: "I met with the Walker River Paiute Tribal Council to discuss the priorities and challenges facing tribal families, including affordable housing, public safety, economic opportunity, infrastructure and water resources.",
-    stat: "", photo: "", link: "", linkText: "",
+    title: "Roundtable with the Walker River Paiute Tribal Council", guests: "",
+    text: "I met with the Walker River Paiute Council to discuss the priorities and challenges impacting tribal families and the broader community, such as affordable housing, public safety, economic opportunity, infrastructure, and water resources.",
+    stat: "", photo: "images/walker-river-paiute.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.152, lng: -115.11,
     place: "Las Vegas", date: "September", topic: "Labor",
-    title: "Labor Day press conference",
-    text: "On Labor Day, I introduced the next Speaker of the House, Rep. Hakeem Jeffries, to local workers and labor leaders who power Nevada.",
-    stat: "With Rep. Hakeem Jeffries (NY-08)", photo: "", link: "", linkText: "",
+    title: "Labor Day Press Conference", guests: "Rep. Hakeem Jeffries (NY-08)",
+    text: "On Labor Day, I introduced the next Speaker of the House, Rep. Jeffries, to local workers and labor leaders who power Nevada.",
+    stat: "", photo: "images/labor-day-press-conference.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Veterans & military", lat: 36.21, lng: -115.118,
-    place: "North Las Vegas", date: "October", topic: "Veterans",
-    title: "Veterans housing roundtable",
-    text: "The 21st Century ROAD to Housing Act took significant steps to improve access to stable housing and homeownership. I will always center the voices of Nevada’s veterans and deliver for those who served our country.",
-    stat: "With Sen. Jacky Rosen", photo: "", link: "", linkText: "",
+    place: "North Las Vegas", date: "October", topic: "Military & Veterans",
+    title: "Veterans Housing Roundtable", guests: "Sen. Jacky Rosen (D-NV)",
+    text: "The 21st Century ROAD to Housing Act took significant steps in the right direction to improve access to stable housing and homeownership. I will always center the voices of Nevada’s veterans and deliver for those who served our country.",
+    stat: "", photo: "images/veterans-housing-roundtable.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.228, lng: -115.165,
-    place: "North Las Vegas", date: "October", topic: "Health Care",
-    title: "Culinary Health Center tour",
-    text: "This union-negotiated health care model is an example of the quality of care I’m fighting for. Nevada can lead the way on high-quality, affordable care, and I’ll keep working to deliver for working people across the country.",
-    stat: "With Rep. Alexandria Ocasio-Cortez (NY-14)", photo: "", link: "", linkText: "",
+    place: "North Las Vegas", date: "October", topic: "Healthcare",
+    title: "Culinary Health Center Tour", guests: "Rep. Alexandria Ocasio-Cortez (NY-14)",
+    text: "This union-negotiated healthcare model is an example of the quality of care I’m fighting for. Nevada can lead the way to improve access to high-quality, affordable care, and I’ll keep working hard to deliver for working people across the country.",
+    stat: "", photo: "images/culinary-health-center.jpg", link: "", linkText: "",
     placeholder: false },
   { type: "Events", lat: 36.0955, lng: -115.1705,
-    place: "Las Vegas", date: "October", topic: "Community",
-    title: "Forever One memorial groundbreaking",
-    text: "The groundbreaking marked an important step toward a permanent place to remember the lives we lost, honor those who survived, recognize the courage of those who ran toward danger, and celebrate the community that came together in the aftermath.",
-    stat: "", photo: "", link: "", linkText: "",
+    place: "Las Vegas", date: "October", topic: "Nonprofits",
+    title: "Forever One Memorial Groundbreaking", guests: "",
+    text: "The groundbreaking marked an important step toward creating a permanent place to remember the lives we lost, honor those who survived, recognize the courage of those who ran toward danger, and celebrate the community that came together in the aftermath.",
+    stat: "", photo: "images/forever-one-groundbreaking.jpg", link: "", linkText: "",
     placeholder: false }
 ];
 /* =================== END OF EDITABLE SECTION =================== */
@@ -1176,13 +1217,37 @@ var STOPS = [
   L.geoJSON({ type: 'Polygon', coordinates: [[[-179, 5], [-40, 5], [-40, 75], [-179, 75], [-179, 5]]].concat(holes) },
     { style: { stroke: false, fillColor: '#0A1628', fillOpacity: .55 }, interactive: false }).addTo(map);
   var district = L.geoJSON(NV04, { style: { color: '#F2A93B', weight: 3, opacity: 1, fillColor: '#F2A93B', fillOpacity: .06 }, interactive: false }).addTo(map);
-  map.fitBounds(district.getBounds(), { padding: [30, 30] });
+  /* Show the whole district. Re-done whenever the map's box changes size (e.g. when the
+     House page finishes loading the embed) until the visitor moves the map themselves. */
+  var touched = false;
+  function home() {
+    var box = document.getElementById('map');
+    if (!box.clientWidth || !box.clientHeight) return;
+    map.invalidateSize(false);
+    map.fitBounds(district.getBounds(), { padding: [30, 30], animate: false });
+  }
+  home();
+  map.on('dragstart zoomstart', function (e) { if (e && e.originalEvent !== undefined || e.type === 'dragstart') touched = true; });
+  map.getContainer().addEventListener('wheel', function () { touched = true; }, { passive: true });
+  document.querySelector('.leaflet-control-zoom') && document.querySelector('.leaflet-control-zoom').addEventListener('click', function () { touched = true; });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!touched) home(); }).observe(document.getElementById('map'));
+  window.addEventListener('load', function () { if (!touched) home(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !touched) home(); });
+  setTimeout(function () { if (!touched) home(); }, 600);
+  setTimeout(function () { if (!touched) home(); }, 2000);
+  var Home = L.Control.extend({ options: { position: 'topleft' }, onAdd: function () {
+    var b = L.DomUtil.create('a', 'leaflet-bar homebtn'); b.href = '#'; b.title = 'Show the whole district'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Show the whole district');
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e); map.closePopup(); touched = false; home(); });
+    return b; } });
+  new Home().addTo(map);
   var US = L.latLngBounds([[24.3, -125.0], [49.5, -66.9]]);
   map.setMaxBounds(US.pad(0.15)); map.options.maxBoundsViscosity = 1.0;
   function lockZoom() { var z = map.getBoundsZoom(US, false); map.setMinZoom(Math.max(z, 3)); }
   lockZoom(); map.on('resize', lockZoom);
 
-  var active = Object.keys(TYPES).reduce(function (o, k) { o[k] = true; return o; }, {});
+  var filter = 'All';
+  function shown(s) { return filter === 'All' || cat(s) === filter; }
   var current = -1, markers = [];
   var dropped = false;
 
@@ -1192,10 +1257,11 @@ var STOPS = [
     var d = el('div', 'pop');
     if (s.photo) { var im = el('img'); im.src = s.photo; im.alt = s.title; d.appendChild(im); }
     var inn = el('div', 'in');
-    var t = el('span', 'tag', s.type); t.style.background = TYPES[s.type] || '#ddd'; inn.appendChild(t);
-    if (s.topic) { var t2 = el('span', 'tag', s.topic); t2.style.background = '#E8EEF5'; t2.style.marginLeft = '6px'; inn.appendChild(t2); }
+    var t = el('span', 'tag', cat(s)); t.style.background = TOPICS[cat(s)] || '#ddd'; inn.appendChild(t);
+    if (s.type === 'On the Job') { var t2 = el('span', 'tag', 'Congressman on the Job'); t2.style.background = '#E8EEF5'; t2.style.marginLeft = '6px'; inn.appendChild(t2); }
     inn.appendChild(el('div', 'where', s.place + (s.date ? ' · ' + s.date : '')));
     inn.appendChild(el('h2', '', s.title));
+    if (s.guests) inn.appendChild(el('p', 'with', 'With ' + s.guests));
     if (s.text) inn.appendChild(el('p', '', s.text));
     if (s.stat) inn.appendChild(el('div', 'stat', s.stat));
     if (s.link) { var a = el('a', '', (s.linkText || 'Learn more') + ' →'); a.href = s.link; a.target = '_blank'; a.rel = 'noopener'; inn.appendChild(a); }
@@ -1217,14 +1283,14 @@ var STOPS = [
   }
 
   STOPS.forEach(function (s, i) {
-    var icon = L.divIcon({ className: '', html: '<div class="pin">' + pinSVG(TYPES[s.type] || '#ccc', s.type) + '</div>', iconSize: [32, 42], iconAnchor: [16, 41], popupAnchor: [0, -36] });
+    var icon = L.divIcon({ className: '', html: '<div class="pin">' + pinSVG(TOPICS[cat(s)] || '#ccc', s.type) + '</div>', iconSize: [32, 42], iconAnchor: [16, 41], popupAnchor: [0, -36] });
     var m = L.marker([s.lat, s.lng], { icon: icon, title: s.place, keyboard: true });
     m.bindPopup(popupFor(s), { maxWidth: 320, autoPanPadding: [40, 40] });
     m.on('popupopen', function () { setCurrent(i, false); });
     markers.push(m);
   });
 
-  function visible() { var v = []; STOPS.forEach(function (s, i) { if (active[s.type]) v.push(i); }); return v; }
+  function visible() { var v = []; STOPS.forEach(function (s, i) { if (shown(s)) v.push(i); }); return v; }
 
   function setCurrent(i, fly) {
     current = i;
@@ -1251,15 +1317,15 @@ var STOPS = [
   function renderList() {
     var list = document.getElementById('list'); list.innerHTML = '';
     STOPS.forEach(function (s, i) {
-      if (!active[s.type]) return;
+      if (!shown(s)) return;
       var b = el('button', 'item'); b.type = 'button'; b.dataset.i = i;
       if (s.photo) { var im = el('img'); im.src = s.photo; im.alt = ''; b.appendChild(im); }
-      var tx = el('div'); tx.appendChild(el('b', '', s.title)); tx.appendChild(el('span', '', s.place + ' · ' + s.type));
+      var tx = el('div'); tx.appendChild(el('b', '', s.title)); tx.appendChild(el('span', '', s.place + ' · ' + cat(s)));
       b.appendChild(tx);
       b.addEventListener('click', function () { setCurrent(i, true); });
       list.appendChild(b);
     });
-    markers.forEach(function (m, i) { if (active[STOPS[i].type]) { if (!map.hasLayer(m)) m.addTo(map); } else m.remove(); });
+    markers.forEach(function (m, i) { if (shown(STOPS[i])) { if (!map.hasLayer(m)) m.addTo(map); } else m.remove(); });
     setTimeout(spread, 0);
     if (!dropped) { dropped = true; markers.forEach(function (m, i) { var el = m.getElement(); if (el && el.firstChild) { el.firstChild.style.animationDelay = (i * 45) + 'ms'; el.firstChild.classList.add('drop'); } }); }
   }
@@ -1291,14 +1357,23 @@ var STOPS = [
     });
   }
   map.on('zoomend', spread);
-  var chips = document.getElementById('chips');
-  Object.keys(TYPES).forEach(function (k) {
-    var c = el('button', 'chip'); c.type = 'button'; c.setAttribute('aria-pressed', 'true');
-    var d = el('span', 'dot'); d.style.background = TYPES[k]; c.appendChild(d); c.appendChild(document.createTextNode(k));
-    c.addEventListener('click', function () { active[k] = !active[k]; c.setAttribute('aria-pressed', String(active[k])); map.closePopup(); renderList(); setCurrent(-1, false); });
-    c.title = KEY[k] || '';
-    chips.appendChild(c);
-    if (KEY[k]) { var li = el('li'); var dd = el('span', 'dot'); dd.style.background = TYPES[k]; li.appendChild(dd); var tx = el('span'); tx.appendChild(el('b', '', k + ': ')); tx.appendChild(document.createTextNode(KEY[k])); li.appendChild(tx); document.getElementById('keylist').appendChild(li); }
+  var counts = {}; STOPS.forEach(function (s) { counts[cat(s)] = (counts[cat(s)] || 0) + 1; });
+  var order = Object.keys(TOPICS).filter(function (k) { return counts[k]; }).sort(function (x, y) { return counts[y] - counts[x]; });
+  var sel = document.getElementById('topic'), sdot = document.getElementById('sdot');
+  var o0 = document.createElement('option'); o0.value = 'All'; o0.textContent = 'All topics (' + STOPS.length + ')'; sel.appendChild(o0);
+  order.forEach(function (k) {
+    var o = document.createElement('option'); o.value = k; o.textContent = k + ' (' + counts[k] + ')'; sel.appendChild(o);
+    var li = el('li'); var d = el('span', 'dot'); d.style.background = TOPICS[k]; li.appendChild(d); li.appendChild(el('span', '', k)); document.getElementById('topiclist').appendChild(li);
+  });
+  function paintDot() { sdot.style.background = filter === 'All' ? 'conic-gradient(#5FD3B3,#FF9EC4,#F2A93B,#8EC5FF,#F08A6C,#C9A2FF,#5FD3B3)' : TOPICS[filter]; }
+  sel.addEventListener('change', function () {
+    filter = sel.value; paintDot(); map.closePopup(); renderList(); setCurrent(-1, false);
+    document.getElementById('tourBtn').textContent = 'Take the tour';
+    var v = visible(); if (v.length && filter !== 'All') map.fitBounds(L.latLngBounds(v.map(function (i) { return [STOPS[i].lat, STOPS[i].lng]; })).pad(0.3), { maxZoom: 11 });
+  });
+  paintDot();
+  [['On the Job', 'Congressman on the Job episode (tap to watch)'], ['Funding', 'Community project we secured federal funding for'], ['Events', 'Event, roundtable, tour or town hall'], ['Veterans & military', 'Event with veterans or the military']].forEach(function (g) {
+    var li = el('li'); var ic = el('span', 'gl'); ic.innerHTML = '<svg width="16" height="16" viewBox="8 8 16 16" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="#fff"/>' + GLYPH[g[0]] + '</svg>'; li.appendChild(ic); li.appendChild(el('span', '', g[1])); document.getElementById('keylist').appendChild(li);
   });
 
   document.getElementById('tourBtn').addEventListener('click', function () { step(1); this.textContent = 'Next stop'; });
