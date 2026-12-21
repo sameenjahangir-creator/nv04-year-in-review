@@ -16,7 +16,9 @@ html,body{margin:0;height:100%;background:var(--cream);color:var(--navy);font:17
 .head .eye{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--goldt)}
 h1{margin:0;font:400 clamp(34px,5vw,60px)/1.02 'DM Serif Display',Georgia,serif;text-wrap:balance}
 h1 em{color:var(--goldt)}
-.desc{margin:12px 0 0;max-width:760px;color:var(--body);font-size:18px;line-height:1.55}
+.desc{margin:12px 0 0;max-width:780px;color:var(--body);font-size:18px;line-height:1.55}
+.desc p{margin:0 0 10px}
+.desc p:last-child{margin:0;font-weight:600;color:var(--ink,#0A1628)}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px}
 .photo{position:relative;border-radius:8px;overflow:hidden;background:#ddd}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:53% 45%}
@@ -58,7 +60,7 @@ h1 em{color:var(--goldt)}
   <header class="head">
     <p class="eye">2026 IN REVIEW · NEVADA’S 4TH DISTRICT</p>
     <h1 id="title"></h1>
-    <p class="desc" id="desc"></p>
+    <div class="desc" id="desc"></div>
   </header>
   <div class="main">
     <div class="photo" id="photo">
@@ -95,8 +97,8 @@ h1 em{color:var(--goldt)}
    VIDEO: optional YouTube code (the part after "v="). Leave "" to hide.
    DRAFT: true shows a red "needs approval" note.
 ================================================================== */
-var TITLE = "Nevada’s Year, *Our Work*: 2026 in Review";
-var DESCRIPTION = "In 2026, Congressman Steven Horsford and his team answered more than 90,000 calls and emails and secured more than $487 million for Nevada’s 4th District. Here is the year, told through the people we served and the work we did together.";
+var TITLE = "Communities Over Corporations: *Delivering Results* for NV-04";
+var DESCRIPTION = "In 2026, Congressman Steven Horsford and his team answered more than 90,000 calls and emails and brought over half a billion dollars back home to support Nevada’s working families, public infrastructure, and community nonprofits. This year’s report brings together the miles logged across the district, the dollars invested in communities, and the Nevadans behind every win.\n\nThis is the story of the work we did together to build a Nevada that rewards work, not wealth. A Nevada that calls out corruption. And a Nevada that puts people over profits.\n\nThis is how Nevada’s 4th District works.";
 var PHOTO = "images/students-capitol.jpg";
 var PHOTO_ALT = "Congressman Horsford smiling among a large group of students outside the U.S. Capitol";
 var CAPTION = "";
@@ -126,7 +128,8 @@ var DRAFT = false;
 {
   var h = document.getElementById('title');
   TITLE.split('*').forEach(function (part, i) { var n = i % 2 ? document.createElement('em') : document.createTextNode(part); if (i % 2) n.textContent = part; h.appendChild(n); });
-  document.getElementById('desc').textContent = DESCRIPTION;
+  var dsc = document.getElementById('desc');
+  DESCRIPTION.split(/\n\s*\n/).forEach(function (t) { var p = document.createElement('p'); p.textContent = t; dsc.appendChild(p); });
   document.getElementById('lh').textContent = LETTER_TITLE;
   document.getElementById('lsub').textContent = LETTER_SUBTITLE;
   var im = document.getElementById('photoimg'); im.src = PHOTO; im.alt = PHOTO_ALT;
